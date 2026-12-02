@@ -138,6 +138,28 @@ function jsonLd(l, title, url, photo) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
+// Accueil : les logements « Notre sélection » écrits directement dans index.html (photo, titre, quartier, prix),
+// pour que Google voie des photos sur l'accueil. Le site les remplace par le carrousel habituel dès qu'il s'affiche.
+function writeHomeCards(listings, slugOf) {
+  const FILE = "index.html";
+  let html;
+  try { html = fs.readFileSync(FILE, "utf8"); } catch (e) { return; }
+  const start = "<!-- static-featured:start -->", end = "<!-- static-featured:end -->";
+  const a = html.indexOf(start), b = html.indexOf(end);
+  if (a < 0 || b < a) return;
+  const withPhoto = listings.filter((l) => l.photos && l.photos[0] && slugOf[l.id]);
+  const picks = withPhoto.filter((l) => l.featured).concat(withPhoto.filter((l) => !l.featured)).slice(0, 6);
+  const cards = picks.map((l) => {
+    const { night, from } = nightPrice(l);
+    const price = night ? `<p class="price">${from ? "from " : ""}<strong>${esc(money(night, l.currency))}</strong> / night</p>` : "";
+    return `<a class="card listing-card" href="/${OUT}/${esc(slugOf[l.id])}">` +
+      `<div class="photo"><img src="${esc(l.photos[0])}" alt="${esc(text(l.title))}, ${esc(areaLabel(l))}" loading="lazy"></div>` +
+      `<div class="card-body"><p class="card-meta">${esc(areaLabel(l))} · ${l.guests} guests</p><h3>${esc(text(l.title))}</h3>${price}</div></a>`;
+  }).join("");
+  const next = html.slice(0, a + start.length) + cards + html.slice(b);
+  if (next !== html) fs.writeFileSync(FILE, next);
+}
+
 // Plan du site pour Google (sitemap.xml) : les pages publiques + une adresse par annonce en ligne.
 function writeSitemap(listings, slugOf) {
   const day = (d) => (d ? String(d).slice(0, 10) : "");
@@ -199,5 +221,6 @@ for (const f of fs.readdirSync(OUT)) if (f.endsWith(".html") && !keep.has(f)) fs
 // Les anciennes images d'aperçu (photos ou prix changés, annonce retirée) sont supprimées.
 const keepImg = new Set([...imageOf.values()].map((f) => f.slice(IMG.length + 1)));
 for (const f of fs.readdirSync(IMG)) if (!keepImg.has(f)) fs.unlinkSync(`${IMG}/${f}`);
+writeHomeCards(listings, slugOf);
 writeSitemap(listings.filter((l) => safeId(slugOf[l.id] || "")), slugOf);
 console.log(`${listings.length} annonce(s), ${keep.size} page(s) de partage dans ${OUT}/, ${keepImg.size} image(s) d'aperçu dans ${IMG}/`);
