@@ -678,7 +678,13 @@
     var form = document.getElementById("filters");
     fillSearchSelects(form);
     var params = new URLSearchParams(window.location.search);
-    ["area", "type", "stay", "max"].forEach(function (k) {
+    // Chambres / lits : « au moins N ».
+    ["bedrooms", "beds"].forEach(function (k) {
+      var opts = '<option value="">' + esc(t("search.anyNumber")) + "</option>";
+      for (var n = 1; n <= 5; n++) opts += '<option value="' + n + '">' + n + "+</option>";
+      form.elements[k].innerHTML = opts;
+    });
+    ["area", "type", "stay", "max", "bedrooms", "beds"].forEach(function (k) {
       if (params.get(k)) form.elements[k].value = params.get(k);
     });
     document.getElementById("feature-filters").innerHTML = FEATURE_FILTERS.map(function (f) {
@@ -686,6 +692,8 @@
         "><span>" + esc(t("filter." + f.key)) + "</span></label>";
     }).join("");
     form.elements.verified.checked = params.get("verified") === "1";
+    form.elements.priced.checked = params.get("priced") === "1";
+    form.elements.monthprice.checked = params.get("monthprice") === "1";
 
     function update() {
       var area = form.elements.area.value;
@@ -701,6 +709,10 @@
       var max = Number(form.elements.max.value) || 0;
       var features = FEATURE_FILTERS.filter(function (f) { return form.elements[f.key].checked; });
       var verified = form.elements.verified.checked;
+      var minBedrooms = Number(form.elements.bedrooms.value) || 0;
+      var minBeds = Number(form.elements.beds.value) || 0;
+      var priced = form.elements.priced.checked;
+      var monthPrice = form.elements.monthprice.checked;
       // anyArea : même filtre sans le quartier (la carte compte les logements de chaque quartier).
       function matches(l, anyArea) {
         var price = inEgp(stayPrice(l), l.currency);
@@ -711,6 +723,10 @@
         if (max && !onRequest && price > max) return false;
         if (!features.every(function (f) { return f.test(l); })) return false;
         if (verified && !l.verified) return false;
+        if (minBedrooms && !((l.bedrooms || 0) >= minBedrooms)) return false;
+        if (minBeds && !((l.beds || 0) >= minBeds)) return false;
+        if (priced && onRequest) return false;
+        if (monthPrice && !(l.pricePerMonth > 0)) return false;
         return true;
       }
       var results = LISTINGS.filter(function (l) { return matches(l); });
@@ -726,6 +742,10 @@
       if (monthly || weekly) q.set("stay", form.elements.stay.value);
       if (max) q.set("max", max);
       features.forEach(function (f) { q.set(f.key, "1"); });
+      if (minBedrooms) q.set("bedrooms", minBedrooms);
+      if (minBeds) q.set("beds", minBeds);
+      if (priced) q.set("priced", "1");
+      if (monthPrice) q.set("monthprice", "1");
       if (verified) q.set("verified", "1");
       var qs = q.toString();
       window.history.replaceState(null, "", qs ? "?" + qs : window.location.pathname);
