@@ -56,6 +56,14 @@ Quand un hôte envoie une annonce, tu reçois un email ; quand tu la valides ou 
 
 Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**, nom `import-airbnb`, colle le contenu de `supabase/functions/import-airbnb/index.ts`, **Deploy function**, puis dans **Details** désactive **Enforce JWT Verification** (la fonction vérifie elle-même que l'hôte est connecté). Aucun secret à ajouter.
 
+## 9. Page de partage créée tout de suite pour chaque annonce
+
+Sans ça, le lien `yalladahab.com/stay/<nom>` d'une nouvelle annonce peut rester « Page not found » plusieurs heures (GitHub lance l'action « Pages de partage » quand il veut). La fonction `share-pages` (déjà déployée) la lance dès qu'une annonce publiée change.
+
+1. **Créer le jeton GitHub** : github.com → photo de profil → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**. Nom `yalla-dahab-share-pages`, expiration **No expiration** (ou 1 an), **Only select repositories** → `yalladahab`, puis **Permissions** → **Actions** → **Read and write**. **Generate token** et copie-le.
+2. **Le donner à Supabase** : **Edge Functions** → **Secrets** → nom `GH_DISPATCH_TOKEN`, valeur le jeton → **Save**.
+3. **Brancher la base** : **SQL Editor** → **New query**, colle le contenu de `supabase/share-pages.sql` → **Run**.
+
 ## Bon à savoir
 
 - **Emails de connexion** : Supabase envoie gratuitement quelques emails par heure seulement. C'est suffisant au lancement ; avec plus d'hôtes, il faudra brancher un service d'email (par exemple Resend, gratuit jusqu'à 3 000 emails par mois).
