@@ -306,6 +306,7 @@
             "</select>" +
           "</nav>" +
           '<div class="header-tools">' +
+            '<a class="fav-link" href="listings.html?fav=1" aria-label="' + esc(t("fav.title")) + '" title="' + esc(t("fav.title")) + '"' + (page === "listings" && /[?&]fav=1/.test(window.location.search) ? ' aria-current="page"' : "") + ">" + HEART + '<span class="fav-count" hidden></span></a>' +
             '<button class="theme-toggle" type="button"></button>' +
             '<button class="menu-toggle" aria-label="Menu" aria-expanded="false">☰</button>' +
           "</div>" +
@@ -559,10 +560,72 @@
     return '<button type="button" class="share-fab ' + (extraClass || "") + '" data-share="open" data-share-id="' + esc(l.id) + '" aria-label="' + esc(t("share.cardLabel", { title: listingText(l.title) })) + '" title="' + esc(t("share.button")) + '">' + ICONS.share + "</button>";
   }
 
+  // ---------- Favoris (sans compte) ----------
+  // Gardés dans le navigateur du voyageur (localStorage « yd-favs » = liste d'id d'annonces) :
+  // rien n'est envoyé au site, ils restent sur ce téléphone ou cet ordinateur.
+  var FAV_KEY = "yd-favs";
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.8-4.6-9.3-9.6C1.8 7.5 3.8 4.2 7.2 4.2c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.4 3.3 4.5 6.5-1.5 5-9.3 9.6-9.3 9.6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  function favIds() {
+    try {
+      var list = JSON.parse(storageGet(FAV_KEY) || "[]");
+      return Array.isArray(list) ? list.map(String) : [];
+    } catch (e) { return []; }
+  }
+  function isFav(id) { return favIds().indexOf(String(id)) !== -1; }
+  // Nombre de favoris qui existent encore sur le site (une annonce retirée ne compte plus).
+  function favCount() {
+    var ids = favIds();
+    if (!LISTINGS.length) return ids.length; // pages sans catalogue (espace hôte, admin)
+    return LISTINGS.filter(function (l) { return ids.indexOf(String(l.id)) !== -1; }).length;
+  }
+  function toggleFav(id) {
+    var ids = favIds();
+    var i = ids.indexOf(String(id));
+    if (i === -1) ids.unshift(String(id)); else ids.splice(i, 1);
+    storageSet(FAV_KEY, JSON.stringify(ids));
+    return i === -1;
+  }
+  function favLabel(l, on) { return t(on ? "fav.remove" : "fav.add", { title: listingText(l.title) }); }
+  function favButton(l) {
+    var on = isFav(l.id);
+    return '<button type="button" class="fav-fab" data-fav-id="' + esc(l.id) + '" aria-pressed="' + on + '" aria-label="' + esc(favLabel(l, on)) + '" title="' + esc(favLabel(l, on)) + '">' + HEART + "</button>";
+  }
+  // Met à jour tous les cœurs de la page, le compteur de l'en-tête et le filtre « Mes favoris ».
+  function paintFavs() {
+    var ids = favIds();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fav-id]"), function (b) {
+      var on = ids.indexOf(String(b.dataset.favId)) !== -1;
+      var l = listingById(b.dataset.favId);
+      b.setAttribute("aria-pressed", String(on));
+      if (l) { b.setAttribute("aria-label", favLabel(l, on)); b.title = favLabel(l, on); }
+      var label = b.querySelector(".fav-text");
+      if (label) label.textContent = t(on ? "fav.saved" : "fav.save");
+    });
+    var n = favCount();
+    Array.prototype.forEach.call(document.querySelectorAll(".fav-count"), function (c) { c.textContent = n ? String(n) : ""; c.hidden = !n; });
+    var chip = document.getElementById("fav-chip-label");
+    if (chip) chip.textContent = n ? t("filter.fav", { n: n }) : t("fav.title");
+  }
+  // Les cœurs des cartes sont dans le lien de la carte : on empêche d'ouvrir l'annonce.
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest("[data-fav-id]");
+    if (!btn) return;
+    e.preventDefault(); e.stopPropagation();
+    var added = toggleFav(btn.dataset.favId);
+    paintFavs();
+    showToast(t(added ? "fav.added" : "fav.removed"));
+    document.dispatchEvent(new CustomEvent("yd:favs"));
+  }, true);
+  // Favoris ajoutés dans un autre onglet (les fiches s'ouvrent dans un nouvel onglet).
+  window.addEventListener("storage", function (e) {
+    if (e.key === FAV_KEY) { paintFavs(); document.dispatchEvent(new CustomEvent("yd:favs")); }
+  });
+
   function listingCard(l) {
     return '<a class="card listing-card" href="' + stayPath(l) + '" target="_blank" rel="noopener">' +
       cardPhotos(l) +
       shareIconButton(l) +
+      favButton(l) +
       (l.verified ? '<span class="badge badge-verified">✓ ' + esc(t("card.verified")) + "</span>" : "") +
       '<div class="card-body">' +
         '<p class="card-meta">' + esc(t("area." + l.area)) + " · " + l.guests + " " + esc(t("card.guests")) + bedsText(l) +
@@ -694,6 +757,7 @@
     form.elements.verified.checked = params.get("verified") === "1";
     form.elements.priced.checked = params.get("priced") === "1";
     form.elements.monthprice.checked = params.get("monthprice") === "1";
+    form.elements.fav.checked = params.get("fav") === "1";
 
     function update() {
       var area = form.elements.area.value;
@@ -713,6 +777,8 @@
       var minBeds = Number(form.elements.beds.value) || 0;
       var priced = form.elements.priced.checked;
       var monthPrice = form.elements.monthprice.checked;
+      var favOnly = form.elements.fav.checked;
+      var favs = favIds();
       // anyArea : même filtre sans le quartier (la carte compte les logements de chaque quartier).
       function matches(l, anyArea) {
         var price = inEgp(stayPrice(l), l.currency);
@@ -727,6 +793,7 @@
         if (minBeds && !((l.beds || 0) >= minBeds)) return false;
         if (priced && onRequest) return false;
         if (monthPrice && !(l.pricePerMonth > 0)) return false;
+        if (favOnly && favs.indexOf(String(l.id)) === -1) return false;
         return true;
       }
       var results = LISTINGS.filter(function (l) { return matches(l); });
@@ -735,8 +802,9 @@
       document.getElementById("results-count").textContent = t("listings.count", { n: results.length });
       document.getElementById("results").innerHTML = results.length
         ? results.map(listingCard).join("")
-        : '<p class="empty">' + esc(t("listings.empty")) + "</p>";
+        : '<p class="empty">' + esc(t(favOnly && !favCount() ? "fav.empty" : "listings.empty")) + "</p>";
       var q = new URLSearchParams();
+      if (favOnly) q.set("fav", "1");
       if (area) q.set("area", area);
       if (type) q.set("type", type);
       if (monthly || weekly) q.set("stay", form.elements.stay.value);
@@ -756,6 +824,8 @@
     form.addEventListener("input", update);
     form.addEventListener("submit", function (e) { e.preventDefault(); update(); });
     form.addEventListener("reset", function () { setTimeout(update, 0); });
+    // Avec « Mes favoris » coché, un logement retiré des favoris disparaît de la liste.
+    document.addEventListener("yd:favs", function () { if (form.elements.fav.checked) update(); });
     update();
     renderBanners("search");
   }
@@ -805,7 +875,10 @@
     root.innerHTML =
       '<div class="listing-top">' +
         '<a class="back" href="' + esc(searchUrl()) + '"><span class="arrow">←</span> ' + esc(t("listing.back")) + "</a>" +
-        '<button type="button" class="btn btn-ghost share-top" data-share="open" data-share-id="' + esc(l.id) + '">' + ICONS.share + " " + esc(t("share.button")) + "</button>" +
+        '<div class="listing-actions">' +
+          '<button type="button" class="btn btn-ghost fav-top" data-fav-id="' + esc(l.id) + '" aria-pressed="' + isFav(l.id) + '" aria-label="' + esc(favLabel(l, isFav(l.id))) + '">' + HEART + ' <span class="fav-text">' + esc(t(isFav(l.id) ? "fav.saved" : "fav.save")) + "</span></button>" +
+          '<button type="button" class="btn btn-ghost share-top" data-share="open" data-share-id="' + esc(l.id) + '">' + ICONS.share + " " + esc(t("share.button")) + "</button>" +
+        "</div>" +
       "</div>" +
       '<div class="gallery">' + zoomable(photo(l.hue, t("type." + l.type), photoOf(l, 0)), 0) + zoomable(photo(l.hue + 25, "", photoOf(l, 1)), 1) + zoomable(photo(l.hue - 25, "", photoOf(l, 2)), 2) +
         (photos.length > 1 ? '<button type="button" class="gallery-all" data-photo="0"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor"/></svg> ' + esc(t("listing.allPhotos", { n: photos.length })) + "</button>" : "") +
@@ -1084,7 +1157,7 @@
     applyStaticTexts();
     var init = PAGES[page];
     if (!init) return;
-    if (PRIVATE_PAGES[page]) { init(); return; }
+    if (PRIVATE_PAGES[page]) { paintFavs(); init(); return; }
     DB.load().then(function (data) {
       LISTINGS = data.listings;
       if (window.YD_SLUGS) SLUGS = window.YD_SLUGS(LISTINGS);
@@ -1092,6 +1165,6 @@
       ADS = data.ads;
     }, function (err) {
       console.error("Yalla Dahab: data could not be loaded", err);
-    }).then(init).then(function () { trackView(page, viewedListing); });
+    }).then(init).then(function () { paintFavs(); trackView(page, viewedListing); });
   });
 })();
