@@ -1,4 +1,6 @@
-# Met à jour les pages de partage des annonces (dossier stay/) toutes les 30 minutes.
+# Met à jour les pages de partage des annonces (dossier stay/).
+# Lancée par Supabase dès qu'une annonce publiée change (supabase/share-pages.sql) ;
+# le passage toutes les 30 minutes est un filet de sécurité (GitHub le retarde souvent de plusieurs heures).
 # Pour le lancer tout de suite : onglet Actions → « Pages de partage » → Run workflow.
 name: Pages de partage
 
