@@ -192,11 +192,14 @@
       if (!tall && i % 2) return; // pages courtes : moins de créatures
       layer.appendChild(creature(spec, "top:" + spec.top + "%;"));
     });
-    // la baudroie des abysses vit tout en bas, dans le pied de page
-    layer.appendChild(creature({ art: "angler", side: "end", x: "6%", w: 210, c: "--neon-violet", anim: "ocean-glide", dur: "9s", flip: true }, "bottom:40px;"));
     document.body.insertBefore(layer, document.body.firstChild);
+    // la baudroie des abysses vit tout en bas, dans le pied de page (au-dessus de son fond noir)
+    var footer = document.getElementById("site-footer");
+    var abyss = el('<div class="ocean-life abyss-life" aria-hidden="true"></div>');
+    abyss.appendChild(creature({ art: "angler", side: "start", x: "6%", w: 210, c: "--neon-violet", anim: "ocean-glide", dur: "9s" }, "top:60px;"));
+    (footer || document.body).appendChild(abyss);
 
-    var all = layer.querySelectorAll(".creature");
+    var all = document.querySelectorAll(".ocean-life .creature");
     if (reduce || !("IntersectionObserver" in window)) {
       all.forEach(function (c) { c.classList.add("lit"); });
       return;
@@ -211,7 +214,11 @@
         });
       });
     }, { rootMargin: "0px 0px -25% 0px" });
-    all.forEach(function (c) { io.observe(c); });
+    // tout en bas de la page, on ne peut pas descendre plus : la baudroie s'allume dès qu'elle est visible
+    var ioBottom = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add("lit"); });
+    }, { threshold: .3 });
+    all.forEach(function (c) { (c.parentNode === abyss ? ioBottom : io).observe(c); });
   }
 
   function depthGauge() {
