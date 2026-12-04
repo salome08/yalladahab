@@ -496,7 +496,7 @@ body.lb-open { overflow: hidden; }
 .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); user-select: none; -webkit-user-drag: none; }
 .lightbox button { border: 0; cursor: pointer; color: #fff; background: rgba(255, 255, 255, .14); font: inherit; }
 .lightbox button:hover { background: rgba(255, 255, 255, .26); }
-.lightbox button:focus-visible { outline: 3px solid #c3d9bd; outline-offset: 2px; }
+.lightbox button:focus-visible { outline: 3px solid #7fe6f5; outline-offset: 2px; }
 .lightbox button { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
 .lb-close { position: absolute; top: 14px; inset-inline-end: 14px; width: 44px; height: 44px; border-radius: 50%; font-size: 1.2rem; z-index: 2; }
 .lb-count { position: absolute; top: 14px; left: 0; right: 0; margin: 0; text-align: center; color: #fff; font-weight: 600; font-size: .92rem; line-height: 44px; pointer-events: none; }
@@ -680,7 +680,7 @@ body.sheet-open { overflow: hidden; }
 .footer-inner p { margin: 6px 0 0; }
 .footer-inner nav { display: flex; gap: 8px 22px; flex-wrap: wrap; align-items: flex-start; }
 .footer-inner a { color: #fff; text-decoration: none; font-weight: 600; }
-.footer-inner a:hover { color: #c3d9bd; }
+.footer-inner a:hover { color: #7fe6f5; }
 .demo-note { grid-column: 1 / -1; font-size: .8rem; opacity: .7; border-top: 1px solid rgba(255, 255, 255, .1); padding-top: 16px; }
 @media (max-width: 600px) { .footer-inner { grid-template-columns: 1fr; } }
 
@@ -833,4 +833,4 @@ body.db-on .demo-note { display: none; }
 .area-links a:hover { border-color: var(--primary); color: var(--primary); }
 .footer-social { display: flex; gap: 10px; margin-top: 14px; }
 .footer-social a { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; }
-.footer-social a:hover { background: rgba(255, 255, 255, .2); color: #c3d9bd; }
+.footer-social a:hover { background: rgba(255, 255, 255, .2); color: #7fe6f5; }

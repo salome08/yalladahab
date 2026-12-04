@@ -214,6 +214,21 @@ main, #site-footer { position: relative; z-index: 1; }
 @keyframes ocean-swim { from { transform: translateX(0); } to { transform: translateX(60px); } }
 @keyframes ocean-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 @keyframes ocean-sway { from { transform: skewX(-6deg); } to { transform: skewX(6deg); } }
+.creature .thin { stroke-width: 1.3; }
+.creature .thick { stroke-width: 3.4; }
+.creature[data-art="school"].lit .move { animation-direction: normal; animation-timing-function: linear; transform-origin: 50% 50%; }
+.creature.lit .wiggle { animation: ocean-wiggle 1.1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 20% 50%; }
+.creature.lit .row-l { animation: ocean-row-l 2.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 60%; }
+.creature.lit .row-r { animation: ocean-row-r 2.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 60%; }
+.creature .d1 { animation-delay: -.4s !important; } .creature .d2 { animation-delay: -1.1s !important; }
+.creature .d3 { animation-delay: -1.8s !important; } .creature .d4 { animation-delay: -2.5s !important; }
+@keyframes ocean-wiggle { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes ocean-row-l { from { transform: rotate(-14deg); } to { transform: rotate(10deg); } }
+@keyframes ocean-row-r { from { transform: rotate(14deg); } to { transform: rotate(-10deg); } }
+@keyframes ocean-school {
+  0% { transform: translateX(0) scaleX(1); } 46% { transform: translateX(-80px) scaleX(1); }
+  50% { transform: translateX(-80px) scaleX(-1); } 96% { transform: translateX(0) scaleX(-1); } 100% { transform: translateX(0) scaleX(1); }
+}
 @keyframes ocean-flap { from { transform: scaleY(1); } to { transform: scaleY(.82); } }
 [dir="rtl"] .creature[data-flip] svg { transform: scaleX(-1); }
 

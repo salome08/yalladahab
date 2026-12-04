@@ -17,74 +17,87 @@
   var MAX_DEPTH = 100;
 
   // ---------- Créatures (dessins originaux, traits « néon ») ----------
+  var TENT = function (x, d, len) {
+    return '<path class="thin sway d' + d + '" d="M' + x + ' 94C' + (x - 8) + ' 120 ' + (x + 8) + ' 146 ' + x + ' 172C' + (x - 7) + ' 196 ' + (x + 6) + ' 214 ' + x + ' ' + len + '"/>';
+  };
+  var FISH = function (x, y, s, d) {
+    return '<g transform="translate(' + x + " " + y + ") scale(" + s + ')"><g class="wiggle d' + d + '">' +
+      '<path class="fill" d="M0 0C6 -8 20 -10 30 -4L39 -10L36 0L39 10L30 4C20 10 6 8 0 0Z"/>' +
+      '<path class="thin" d="M12 -7L17 -13L23 -8M8 1Q18 3 28 0"/><circle class="dot" cx="6" cy="-1.5" r="1.7"/></g></g>';
+  };
   var ART = {
     jelly:
-      '<svg viewBox="0 0 200 210"><g class="move">' +
-        '<path class="fill" d="M40 88C40 30 160 30 160 88C150 96 142 84 132 92C122 100 112 86 100 94C88 100 78 86 68 92C58 98 50 84 40 88Z"/>' +
-        '<path class="soft" d="M62 80C64 52 136 52 138 80"/>' +
-        '<g class="pulse"><circle class="dot" cx="80" cy="64" r="3.2"/><circle class="dot" cx="100" cy="57" r="3.6"/><circle class="dot" cx="120" cy="64" r="3.2"/></g>' +
-        '<g class="sway">' +
-          '<path d="M58 94C50 120 66 140 56 168C50 184 60 194 56 204"/>' +
-          '<path d="M80 98C74 130 90 150 80 190"/>' +
-          '<path d="M120 98C128 126 112 148 122 186"/>' +
-          '<path d="M142 94C150 118 134 140 146 168"/>' +
-          '<path class="soft" d="M92 96q-8 20 4 34q-10 14 2 32q-8 12 0 26"/>' +
-          '<path class="soft" d="M108 96q8 20 -4 34q10 14 -2 32q8 12 0 26"/>' +
-        "</g>" +
+      '<svg viewBox="0 0 200 240"><g class="move">' +
+        TENT(46, 1, 214) + TENT(62, 3, 230) + TENT(78, 2, 206) + TENT(122, 4, 226) + TENT(138, 1, 210) + TENT(154, 3, 232) +
+        '<path class="thick sway d2" d="M93 100C84 118 101 132 90 150C81 166 98 178 89 200"/>' +
+        '<path class="thick sway d4" d="M107 100C116 118 99 132 110 150C119 166 102 178 111 200"/>' +
+        '<path class="fill" d="M38 90C36 40 70 22 100 22C130 22 164 40 162 90C154 96 146 88 138 94C130 100 122 90 114 96C106 102 94 102 86 96C78 90 70 100 62 94C54 88 46 96 38 90Z"/>' +
+        '<path class="soft" d="M58 84C58 54 78 40 100 40C122 40 142 54 142 84"/>' +
+        '<path class="soft thin" d="M100 40V92M82 45Q75 66 73 90M118 45Q125 66 127 90M66 52Q58 70 56 90M134 52Q142 70 144 90"/>' +
+        '<path class="pulse thin" d="M93 60a7 7 0 0 1 7 -8M107 60a7 7 0 0 0 -7 -8M93 64a7 7 0 0 0 7 8M107 64a7 7 0 0 1 -7 8"/>' +
+        '<g class="pulse d2"><circle class="dot" cx="46" cy="92" r="2.2"/><circle class="dot" cx="62" cy="95" r="2.2"/><circle class="dot" cx="78" cy="95" r="2.2"/><circle class="dot" cx="94" cy="99" r="2.2"/><circle class="dot" cx="106" cy="99" r="2.2"/><circle class="dot" cx="122" cy="95" r="2.2"/><circle class="dot" cx="138" cy="95" r="2.2"/><circle class="dot" cx="154" cy="92" r="2.2"/></g>' +
       "</g></svg>",
     manta:
-      '<svg viewBox="0 0 220 165"><g class="move"><g class="flap">' +
+      '<svg viewBox="0 0 220 170"><g class="move"><g class="flap">' +
         '<path class="fill" d="M110 40C96 40 84 46 74 56C56 60 30 72 6 96C40 94 62 98 80 108C90 116 100 122 110 124C120 122 130 116 140 108C158 98 180 94 214 96C190 72 164 60 146 56C136 46 124 40 110 40Z"/>' +
         '<path d="M98 42C94 32 90 28 83 28M122 42C126 32 130 28 137 28"/>' +
-        '<path d="M110 124L110 162"/>' +
-        '<path class="soft" d="M90 68C100 80 120 80 130 68M97 88h26M99 95h22M101 102h18"/>' +
-        '<path class="soft" d="M40 86C60 82 74 84 84 90M180 86C160 82 146 84 136 90"/>' +
+        '<path class="thin" d="M110 124C110 140 108 152 112 166"/>' +
+        '<path class="soft" d="M92 52C100 46 120 46 128 52"/><path class="soft thin" d="M96 64C104 70 116 70 124 64"/>' +
+        '<path class="soft thin" d="M97 88h26M99 94h22M101 100h18M30 88C56 80 74 84 86 92M190 88C164 80 146 84 134 92M50 78C66 72 78 74 88 80M170 78C154 72 142 74 132 80"/>' +
+        '<g class="pulse"><circle class="dot" cx="110" cy="108" r="1.8"/><circle class="dot" cx="64" cy="86" r="1.6"/><circle class="dot" cx="156" cy="86" r="1.6"/></g>' +
       "</g></g></svg>",
     turtle:
-      '<svg viewBox="0 0 200 165"><g class="move">' +
-        '<g class="flap"><path class="fill" d="M64 64C42 46 20 44 6 52C24 60 42 72 60 82Z"/><path class="fill" d="M136 64C158 46 180 44 194 52C176 60 158 72 140 82Z"/></g>' +
-        '<path class="fill" d="M72 126C62 140 56 152 58 160C68 154 78 144 84 134Z"/><path class="fill" d="M128 126C138 140 144 152 142 160C132 154 122 144 116 134Z"/>' +
-        '<ellipse class="fill" cx="100" cy="88" rx="44" ry="56"/>' +
-        '<path d="M100 32C88 32 86 14 100 8C114 14 112 32 100 32Z"/>' +
-        '<circle class="dot" cx="94" cy="18" r="2.2"/><circle class="dot" cx="106" cy="18" r="2.2"/>' +
-        '<path class="soft" d="M100 62L116 74L111 96H89L84 74ZM100 32V62M116 74L143 68M84 74L57 68M111 96L130 124M89 96L70 124M100 144V118"/>' +
+      '<svg viewBox="0 0 200 190"><g class="move">' +
+        '<g class="row-l"><path class="fill" d="M58 70C40 56 20 50 6 56C14 62 30 72 54 84Z"/><path class="soft thin" d="M54 76C38 66 24 60 12 57"/><circle class="dot" cx="30" cy="61" r="1.8"/><circle class="dot" cx="42" cy="67" r="1.6"/></g>' +
+        '<g class="row-r"><path class="fill" d="M142 70C160 56 180 50 194 56C186 62 170 72 146 84Z"/><path class="soft thin" d="M146 76C162 66 176 60 188 57"/><circle class="dot" cx="170" cy="61" r="1.8"/><circle class="dot" cx="158" cy="67" r="1.6"/></g>' +
+        '<path class="fill" d="M66 146C56 160 52 172 56 180C64 174 72 164 78 156Z"/><path class="fill" d="M134 146C144 160 148 172 144 180C136 174 128 164 122 156Z"/>' +
+        '<path class="thin" d="M100 164V176"/>' +
+        '<path class="fill" d="M100 40C130 40 148 64 148 98C148 134 128 160 100 164C72 160 52 134 52 98C52 64 70 40 100 40Z"/>' +
+        '<path class="soft thin" d="M100 48C126 48 140 68 140 98C140 130 124 152 100 156C76 152 60 130 60 98C60 68 74 48 100 48Z"/>' +
+        '<path class="soft" d="M100 58L114 67V84L100 92L86 84V67ZM100 92L114 100V119L100 128L86 119V100ZM100 128L112 136L100 152L88 136Z"/>' +
+        '<path class="soft thin" d="M114 67L134 58M114 84L141 90M114 119L140 126M112 136L126 150M86 67L66 58M86 84L59 90M86 119L60 126M88 136L74 150"/>' +
+        '<path d="M100 40C90 40 88 24 92 16C95 10 105 10 108 16C112 24 110 40 100 40Z"/>' +
+        '<circle class="dot" cx="95.5" cy="20" r="1.8"/><circle class="dot" cx="104.5" cy="20" r="1.8"/>' +
+        '<g class="pulse"><circle class="dot" cx="100" cy="75" r="2"/><circle class="dot" cx="100" cy="110" r="2"/><circle class="dot" cx="124" cy="104" r="1.6"/><circle class="dot" cx="76" cy="104" r="1.6"/></g>' +
       "</g></svg>",
     school:
-      '<svg viewBox="0 0 260 130"><defs><g id="oc-fish"><path class="fill" d="M0 0C8 -9 24 -9 32 0C24 9 8 9 0 0Z"/><path d="M32 0L43 -7L43 7Z"/><circle class="dot" cx="8" cy="-1" r="1.8"/></g></defs>' +
-        '<g class="move">' +
-          '<use href="#oc-fish" transform="translate(20 40)"/><use href="#oc-fish" transform="translate(70 22) scale(.85)"/>' +
-          '<use href="#oc-fish" transform="translate(64 64) scale(.9)"/><use href="#oc-fish" transform="translate(118 44)"/>' +
-          '<use href="#oc-fish" transform="translate(124 86) scale(.8)"/><use href="#oc-fish" transform="translate(170 20) scale(.75)"/>' +
-          '<use href="#oc-fish" transform="translate(176 62) scale(.95)"/><use href="#oc-fish" transform="translate(214 98) scale(.7)"/>' +
-        "</g></svg>",
+      '<svg viewBox="0 0 260 130"><g class="move">' +
+        FISH(20, 44, 1, 1) + FISH(66, 22, .85, 2) + FISH(62, 70, .9, 3) + FISH(112, 46, 1, 4) + FISH(120, 92, .8, 1) +
+        FISH(162, 22, .75, 3) + FISH(170, 66, .95, 2) + FISH(212, 44, .7, 4) + FISH(206, 100, .7, 1) +
+      "</g></svg>",
     seahorse:
-      '<svg viewBox="0 0 120 200"><g class="move">' +
-        '<path class="fill" d="M70 20C58 14 44 18 42 30L14 34C10 35 10 41 14 42L44 44C46 52 52 58 58 62C46 74 40 92 46 108C52 124 66 128 70 144C72 132 78 122 82 110C92 90 92 68 80 54C86 40 82 24 70 20Z"/>' +
-        '<path d="M70 144C74 160 64 176 52 174C42 172 40 160 48 156C54 153 60 158 58 164"/>' +
-        '<path d="M66 18L68 7M74 21L82 12M79 27L89 22"/>' +
-        '<path class="soft" d="M86 66C100 70 102 88 90 94"/>' +
-        '<path class="soft" d="M52 78h16M48 90h20M48 102h19M54 114h16M60 126h12"/>' +
-        '<circle class="dot pulse" cx="58" cy="30" r="3"/>' +
+      '<svg viewBox="0 0 120 210"><g class="move">' +
+        '<path class="fill" d="M22 45L38 42C42 30 54 22 66 24C78 26 84 36 82 48C80 56 76 60 78 66C92 76 98 100 90 120C86 130 82 136 80 144L70 144C66 134 54 128 50 112C46 98 46 84 52 72C48 64 44 58 40 54L22 52Z"/>' +
+        '<path d="M80 144C84 160 82 176 72 186C62 196 46 192 46 180C46 170 58 166 64 174C68 180 62 186 58 182"/>' +
+        '<path class="soft thin" d="M70 144C72 160 70 172 62 180"/>' +
+        '<path class="thin" d="M61 24L60 16M67 24L69 15M72 27L77 19"/>' +
+        '<circle cx="60" cy="38" r="4.5"/><circle class="dot" cx="60" cy="38" r="2"/>' +
+        '<path class="soft" d="M92 90C108 90 112 110 92 118"/><path class="soft thin" d="M94 95L106 97M94 101L109 104M93 107L106 111"/>' +
+        '<path class="soft thin" d="M54 78Q66 82 80 74M50 90Q66 96 88 88M50 102Q68 108 90 100M52 114Q68 120 88 112M58 126Q70 131 84 126M66 136Q74 140 82 136"/>' +
+        '<path class="soft thin" d="M74 62C82 60 84 66 78 68"/>' +
+        '<g class="pulse"><circle class="dot" cx="86" cy="80" r="1.8"/><circle class="dot" cx="91" cy="96" r="1.8"/><circle class="dot" cx="88" cy="112" r="1.8"/><circle class="dot" cx="80" cy="128" r="1.6"/></g>' +
       "</g></svg>",
     angler:
       '<svg viewBox="0 0 220 170"><g class="move">' +
         '<path class="fill" d="M40 90C40 50 80 30 120 36C160 42 186 66 190 92L214 72L210 112L190 100C182 130 150 150 110 148C70 146 40 128 40 90Z"/>' +
         '<path d="M40 90C56 98 76 100 96 92"/>' +
-        '<path class="soft" d="M46 92l4 -9l4 9l4 -10l4 10l4 -10l4 10l4 -9l4 9M54 96l4 8l4 -8l4 8l4 -8l4 8"/>' +
+        '<path class="soft thin" d="M46 92l4 -9l4 9l4 -10l4 10l4 -10l4 10l4 -9l4 9M54 96l4 8l4 -8l4 8l4 -8l4 8"/>' +
         '<circle cx="80" cy="66" r="8"/><circle class="dot" cx="82" cy="66" r="3.4"/>' +
-        '<path class="soft" d="M130 40C140 26 156 30 160 46M120 110C130 124 146 126 150 114"/>' +
+        '<path class="soft" d="M130 40C140 26 156 30 160 46M116 104C128 102 140 108 148 120C134 122 124 116 116 104Z"/>' +
+        '<path class="soft thin" d="M136 36L140 46M146 32L148 44M154 34L154 46M126 108L130 115M136 111L139 118M196 84L208 78M196 94L208 98"/>' +
+        '<g class="pulse d3"><circle class="dot" cx="110" cy="80" r="1.8"/><circle class="dot" cx="130" cy="88" r="1.8"/><circle class="dot" cx="150" cy="96" r="1.8"/><circle class="dot" cx="168" cy="98" r="1.6"/><circle class="dot" cx="120" cy="126" r="1.6"/></g>' +
         '<path d="M94 38C86 10 58 4 42 18"/>' +
-        '<g class="pulse" style="color:var(--neon-amber)"><circle class="dot" cx="40" cy="25" r="7"/><circle cx="40" cy="25" r="13" class="soft"/></g>' +
+        '<g class="pulse" style="color:var(--neon-pink)"><circle class="dot" cx="40" cy="25" r="7"/><circle class="thin" cx="40" cy="25" r="13"/><circle class="soft thin" cx="40" cy="25" r="19"/></g>' +
       "</g></svg>"
   };
 
   // Où les créatures apparaissent (en % de la hauteur de la page).
   var CAST = [
     { art: "jelly", top: 15, side: "end", x: "3%", w: 150, c: "--neon-pink", anim: "ocean-bob", dur: "6s" },
-    { art: "school", top: 31, side: "start", x: "1%", w: 180, c: "--neon-cyan", anim: "ocean-swim", dur: "9s", flip: true },
+    { art: "school", top: 31, side: "start", x: "1%", w: 190, c: "--neon-cyan", anim: "ocean-school", dur: "16s", flip: true },
     { art: "manta", top: 46, side: "end", x: "1%", w: 230, c: "--neon-violet", anim: "ocean-glide", dur: "8s" },
-    { art: "seahorse", top: 61, side: "start", x: "3%", w: 90, c: "--neon-amber", anim: "ocean-bob", dur: "5s", flip: true },
-    { art: "turtle", top: 74, side: "end", x: "3%", w: 160, c: "--neon-lime", anim: "ocean-glide", dur: "10s" }
+    { art: "seahorse", top: 61, side: "start", x: "3%", w: 90, c: "--neon-pink", anim: "ocean-bob", dur: "5s", flip: true },
+    { art: "turtle", top: 74, side: "end", x: "3%", w: 160, c: "--neon-cyan", anim: "ocean-glide", dur: "10s" }
   ];
 
   function el(html) {
@@ -96,6 +109,7 @@
   function creature(spec, style) {
     var node = el('<div class="creature" aria-hidden="true">' + ART[spec.art] + "</div>");
     node.dataset.side = spec.side;
+    node.dataset.art = spec.art;
     if (spec.flip) node.dataset.flip = "";
     node.style.cssText = style + "--x:" + spec.x + ";--w:" + spec.w + "px;--wm:" + Math.round(spec.w * .6) + "px;--c:var(" + spec.c + ");--anim:" + spec.anim + ";--dur:" + spec.dur + ";";
     return node;
@@ -133,7 +147,7 @@
       layer.appendChild(creature(spec, "top:" + spec.top + "%;"));
     });
     // la baudroie des abysses vit tout en bas, dans le pied de page
-    layer.appendChild(creature({ art: "angler", side: "end", x: "6%", w: 210, c: "--neon-cyan", anim: "ocean-glide", dur: "9s", flip: true }, "bottom:40px;"));
+    layer.appendChild(creature({ art: "angler", side: "end", x: "6%", w: 210, c: "--neon-violet", anim: "ocean-glide", dur: "9s", flip: true }, "bottom:40px;"));
     document.body.insertBefore(layer, document.body.firstChild);
 
     var all = layer.querySelectorAll(".creature");
@@ -146,7 +160,7 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) e.target.classList.add("lit");
-        e.target.querySelectorAll(".move,.pulse,.sway,.flap").forEach(function (n) {
+        e.target.querySelectorAll(".move,.pulse,.sway,.flap,.wiggle,.row-l,.row-r").forEach(function (n) {
           n.style.animationPlayState = e.isIntersecting ? "running" : "paused";
         });
       });
