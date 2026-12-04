@@ -215,6 +215,7 @@ main, #site-footer { position: relative; z-index: 1; }
 @keyframes ocean-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 @keyframes ocean-sway { from { transform: skewX(-6deg); } to { transform: skewX(6deg); } }
 .creature .thin { stroke-width: 1.3; }
+.creature .hair { stroke-width: .9; }
 .creature .thick { stroke-width: 3.4; }
 .creature[data-art="school"].lit .move { animation-direction: normal; animation-timing-function: linear; transform-origin: 50% 50%; }
 .creature.lit .wiggle { animation: ocean-wiggle 1.1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 20% 50%; }
