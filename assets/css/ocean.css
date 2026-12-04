@@ -27,7 +27,7 @@
   --shadow: 0 1px 2px rgba(6, 40, 60, .05), 0 8px 24px rgba(6, 40, 60, .08);
   --shadow-hover: 0 2px 4px rgba(6, 40, 60, .06), 0 16px 38px rgba(6, 60, 90, .16), 0 0 0 1px rgba(10, 160, 200, .25);
   /* eau : de la surface (haut de page) vers le fond (bas de page) */
-  --water: linear-gradient(180deg, #eefaf9 0, #ddf3f5 900px, #c9e9f0 40%, #b2dce9 75%, #9fd0e2 100%);
+  --water: linear-gradient(180deg, #eefaf9 0, #d9f1f4 900px, #bfe3ec 40%, #98cde0 72%, #6eaecb 92%, #4b8fb2 100%);
   --abyss: #04121f;
   /* couleurs des créatures */
   --neon-cyan: #00a9cc;
@@ -35,8 +35,8 @@
   --neon-lime: #4fae00;
   --neon-violet: #7b4dff;
   --neon-amber: #f0a000;
-  --neon-glow: .55;
-  --creature-opacity: .9;
+  --neon-glow: .85;
+  --creature-opacity: 1;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -168,12 +168,16 @@ main, #site-footer { position: relative; z-index: 1; }
 }
 .ocean-diver .rope { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 2px dashed rgba(255, 255, 255, .35); }
 .ocean-diver svg {
-  position: absolute; left: 50%; top: 18%; width: 64px; margin-left: -18px; overflow: visible;
+  position: absolute; left: 50%; top: 3%; width: 64px; margin-left: -37px; overflow: visible;
+  filter: drop-shadow(0 0 10px rgba(127, 230, 245, .25));
   animation: ocean-dive 9s ease-in-out infinite alternate;
 }
-@keyframes ocean-dive { from { transform: translateY(-8%); } to { transform: translateY(40%); } }
+@keyframes ocean-dive { from { transform: translateY(-4%); } to { transform: translateY(14%); } }
 @media (max-width: 860px) { .ocean-diver { inset-inline-end: 2%; opacity: .55; } }
-@media (max-width: 560px) { .ocean-diver { width: 70px; inset-inline-end: -10px; opacity: .4; } .ocean-diver svg { width: 44px; margin-left: -12px; } }
+@media (max-width: 560px) { .ocean-diver { width: 70px; inset-inline-end: -10px; opacity: .4; } .ocean-diver svg { width: 46px; margin-left: -26px; } }
+.ocean-diver .kick { animation: ocean-kick 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes ocean-kick { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.ocean-diver .breath { animation: ocean-pulse 3s ease-in-out infinite; }
 
 /* ---------- Créatures fluorescentes ---------- */
 .ocean-life { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
@@ -185,7 +189,7 @@ main, #site-footer { position: relative; z-index: 1; }
   transition: opacity 1.6s ease, transform 1.6s ease;
 }
 /* dans la marge à côté du contenu ; sur petit écran, à moitié sortie du bord */
-.creature { --edge: max(calc(var(--w, 150px) * -.5), calc((100% - 1160px) / 2 - var(--w, 150px) * .55)); }
+.creature { --edge: max(calc(var(--w, 150px) * -.5), calc((100% - 1160px) / 2 - var(--w, 150px) * .72)); }
 .creature[data-side="start"] { inset-inline-start: var(--edge); }
 .creature[data-side="end"] { inset-inline-end: var(--edge); }
 .creature.lit { opacity: var(--creature-opacity); transform: none; animation: ocean-flash 1.4s ease-out 1; }
@@ -249,10 +253,10 @@ main, #site-footer { position: relative; z-index: 1; }
 }
 
 /* ---------- Abysses : le pied de page ---------- */
-#site-footer { background: var(--abyss); color: #b9d4e0; border-top: 0; margin-top: 160px; }
+#site-footer { background: var(--abyss); color: #b9d4e0; border-top: 0; margin-top: 260px; }
 #site-footer::before {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 160px; pointer-events: none;
-  background: linear-gradient(180deg, transparent, var(--abyss));
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 300px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(4, 18, 31, 0) 0%, rgba(4, 18, 31, .12) 25%, rgba(4, 18, 31, .4) 50%, rgba(4, 18, 31, .78) 75%, var(--abyss) 100%);
 }
 #site-footer a { color: #8eeaff; }
 #site-footer strong { color: #fff; }
@@ -260,7 +264,7 @@ main, #site-footer { position: relative; z-index: 1; }
 
 /* ---------- Mouvement réduit : tout reste allumé mais immobile ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .ocean-rays, .ocean-bubbles i, .ocean-diver svg, .creature, .creature.lit, .creature.lit * { animation: none !important; transition: none !important; }
+  .ocean-rays, .ocean-bubbles i, .ocean-diver svg, .ocean-diver .kick, .ocean-diver .breath, .creature, .creature.lit, .creature.lit * { animation: none !important; transition: none !important; }
   .ocean-bubbles { display: none; }
   .creature { opacity: var(--creature-opacity); transform: none; }
 }
