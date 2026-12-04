@@ -8,21 +8,21 @@ import crypto from "node:crypto";
 
 // À changer (v2, v3…) quand on modifie le dessin : toutes les images seront refaites
 // avec un nouveau nom de fichier, ce qui oblige Facebook à reprendre la nouvelle image.
-const DESIGN = "v2";
+const DESIGN = "v3";
 const THUMBS = 4;
 
-const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ffffff"/><circle cx="26" cy="15" r="6" fill="#ff8a66"/><path d="M6 25q4.5-4 9 0t9 0 10 0" fill="none" stroke="#4f6f52" stroke-width="2.6" stroke-linecap="round"/><path d="M6 31q4.5-4 9 0t9 0 10 0" fill="none" stroke="#9cbf98" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ffffff"/><circle cx="26" cy="15" r="6" fill="#ff8a66"/><path d="M6 25q4.5-4 9 0t9 0 10 0" fill="none" stroke="#0a6f8c" stroke-width="2.6" stroke-linecap="round"/><path d="M6 31q4.5-4 9 0t9 0 10 0" fill="none" stroke="#45c8e0" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 
 const PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=block">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1200px;height:630px;overflow:hidden}
-body{background:#4f6f52;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#fff;position:relative}
+body{background:linear-gradient(180deg,#0b6489 0%,#073e62 55%,#04213a 100%);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#fff;position:relative}
 /* Facebook (commentaires, petits aperçus) recoupe l'image en carré au centre : x 285 à 915.
    La grande photo, le titre et le prix restent donc dans ce carré ; les miniatures et le logo
    sont sur les côtés, visibles seulement dans le grand aperçu. */
-.ph{position:absolute;border-radius:16px;overflow:hidden;background:#3d5840}
+.ph{position:absolute;border-radius:16px;overflow:hidden;background:#062c4a}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .main{left:297px;width:606px;top:14px;height:428px}
 .n1 .main{left:14px;width:1172px}
@@ -31,24 +31,25 @@ body{background:#4f6f52;font-family:"Plus Jakarta Sans",system-ui,sans-serif;col
 .t3{left:917px;top:14px;width:269px;height:209px}
 .t4{left:917px;top:233px;width:269px;height:209px}
 .n3 .t1{height:428px}.n3 .t2{left:917px;top:14px;height:428px}
-.more{position:absolute;inset:0;background:rgba(30,42,34,.55);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px}
-.band{position:absolute;left:0;right:0;top:442px;bottom:0}
+.more{position:absolute;inset:0;background:rgba(2,20,36,.55);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px}
+.band{position:absolute;left:0;right:0;top:442px;bottom:0;background:linear-gradient(180deg,rgba(26,163,187,.35),transparent 40%)}
+.band::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(127,230,245,.8),transparent)}
 .logo{position:absolute;left:14px;width:269px;top:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:12px}
 .logo svg{width:56px;height:56px;flex:none}
 .logo span{font-size:26px;font-weight:700;line-height:1.05}
 .logo b{font-weight:800;display:block}
 .center{position:absolute;left:297px;width:606px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
 .title{font-size:31px;font-weight:800;line-height:1.16;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
-.price{background:#c4673f;color:#fff;border-radius:999px;padding:9px 22px;font-size:26px;font-weight:800;white-space:nowrap}
+.price{background:#e0574a;box-shadow:0 0 22px rgba(255,125,107,.45);color:#fff;border-radius:999px;padding:9px 22px;font-size:26px;font-weight:800;white-space:nowrap}
 .price small{font-size:19px;font-weight:700;opacity:.92}
-.area{position:absolute;left:917px;width:269px;top:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:23px;font-weight:600;color:#e3eedf;text-align:left;line-height:1.2}
+.area{position:absolute;left:917px;width:269px;top:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:23px;font-weight:600;color:#c9f6ff;text-align:left;line-height:1.2}
 .area svg{width:26px;height:26px;flex:none}
 </style></head><body>
 <div id="photos"></div>
 <div class="band">
   <div class="logo">${LOGO}<span>Yalla<b>Dahab</b></span></div>
   <div class="center"><div class="title" id="title"></div><div class="price" id="price"></div></div>
-  <div class="area"><svg viewBox="0 0 24 24" fill="none" stroke="#e3eedf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="area"></span></div>
+  <div class="area"><svg viewBox="0 0 24 24" fill="none" stroke="#7fe6f5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="area"></span></div>
 </div>
 <script>
 // Charge les photos ; celles qui ne se chargent pas sont simplement laissées de côté.

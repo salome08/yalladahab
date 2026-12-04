@@ -72,7 +72,7 @@ function page(template, l, shareImage, slug) {
   // Image d'aperçu : la composition (grande photo + miniatures + bandeau vert sauge),
   // sinon la 1re photo, sinon l'image du site.
   const photo = l.photos && l.photos[0];
-  const fallback = `${SITE}/assets/img/share-sauge.jpg`;
+  const fallback = `${SITE}/assets/img/share-ocean.jpg`;
   const image = shareImage ? `${SITE}/${shareImage}` : photo || fallback;
   const sized = !!shareImage || !photo;
   const meta = [
