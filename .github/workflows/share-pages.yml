@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [listing.html, assets/js/slug.js, scripts/build-share-pages.mjs, scripts/share-images.mjs, assets/js/i18n.js]
+    paths: [listing.html, host.html, assets/js/slug.js, scripts/build-share-pages.mjs, scripts/guide-pages.mjs, scripts/share-images.mjs, assets/js/i18n.js]
 
 permissions:
   contents: write
@@ -35,7 +35,7 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
       - name: Enregistrer les changements
         run: |
-          git add -A stay sitemap.xml index.html
+          git add -A stay dahab sitemap.xml index.html
           if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
           git config user.name "yalla-dahab-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

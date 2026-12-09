@@ -1137,7 +1137,7 @@
 
   var viewedListing = null; // annonce affichée par initListing (pour les statistiques)
 
-  var PAGES = { home: initHome, listings: initListings, listing: initListing, events: initEvents, host: initHost, advertise: initAdvertise };
+  var PAGES = { home: initHome, listings: initListings, listing: initListing, events: initEvents, host: initHost, advertise: initAdvertise, guide: function () {} };
   // Pages qui n'affichent pas le catalogue public (espace hôtes, admin) : pas besoin de le charger.
   var PRIVATE_PAGES = { login: true, account: true, admin: true };
 
