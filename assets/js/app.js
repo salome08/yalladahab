@@ -705,7 +705,21 @@
           (e.price ? "<span>" + bidi(e.price) + "</span>" : "") +
           (e.repeat_weekly ? '<span class="event-every">↻ ' + esc(everyText(e)) + "</span>" : "") + "</p>" +
         (desc ? '<p class="event-desc">' + bidi(desc) + "</p>" : "") +
+        eventContactHtml(e) +
       "</div></article>";
+  }
+
+  // Contact de l'organisateur : un numéro (bouton WhatsApp) ou un lien (Instagram, Facebook, site).
+  function eventContactHtml(e) {
+    var c = (e.contact || "").trim();
+    if (!c) return "";
+    if (/^https?:\/\//i.test(c)) {
+      return '<a class="btn btn-small btn-ghost event-contact" href="' + esc(c) + '" target="_blank" rel="noopener">' + esc(t("events.moreInfo")) + "</a>";
+    }
+    var digits = c.replace(/[^0-9]/g, "");
+    if (digits.length < 8) return "";
+    var text = t("events.waText", { title: loc(e.title) });
+    return '<a class="btn btn-small btn-whatsapp event-contact" href="https://wa.me/' + digits + "?text=" + encodeURIComponent(text) + '" target="_blank" rel="noopener">WhatsApp</a>';
   }
 
   function dayTitle(date, today) {

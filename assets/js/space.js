@@ -602,6 +602,7 @@
     { name: "title", type: "i18n", langs: ["en", "fr", "ar"], labels: { en: "editor.titleEn", fr: "editor.titleFr", ar: "admin.titleAr" } },
     { name: "category", type: "select", label: "admin.category" },
     { name: "place", type: "text", label: "admin.place" },
+    { name: "contact", type: "text", label: "admin.eventContact" },
     { name: "date", type: "date", label: "admin.eventDate", required: true },
     { name: "time", type: "time", label: "admin.time" },
     { name: "repeat_weekly", type: "checkbox", label: "admin.repeatWeekly" },
