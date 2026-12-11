@@ -292,9 +292,8 @@ main, #site-footer { position: relative; z-index: 1; }
 .abyss-life .creature svg { transform: scaleX(-1); }
 [dir="rtl"] .abyss-life .creature svg { transform: none; }
 
-/* Logo « soleil aux vagues » (2026-12-11) : soleil doré, mer, nom + « STAYS IN DAHAB ». */
+/* Logo « soleil aux vagues » (2026-12-11) : soleil couchant (dégradé), mer, nom + « STAYS IN DAHAB ». */
 .logo-full { height: 48px; width: auto; display: block; flex-shrink: 0; }
-.logo-full .lm-sun { fill: #e9ac45; }
 .logo-full .lm-sea { fill: #0a6f8c; }
 .logo-full .lm-name { fill: var(--ink); }
 .logo-full .lm-tag { fill: var(--muted); }
