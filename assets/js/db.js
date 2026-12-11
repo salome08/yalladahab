@@ -92,7 +92,11 @@
     return client().then(function (sb) {
       return Promise.all([
         sb.from("listings").select("*").eq("status", "published").order("created_at"),
-        sb.from("events").select("*").gte("date", today()).order("date"),
+        // Les événements « chaque semaine » restent même si leur première date est passée.
+        // Si la colonne repeat_weekly n'existe pas encore (SQL pas lancé), on retombe sur l'ancienne requête.
+        sb.from("events").select("*").or("date.gte." + today() + ",repeat_weekly.is.true").order("date").then(function (r) {
+          return r.error ? sb.from("events").select("*").gte("date", today()).order("date") : r;
+        }),
         sb.from("ads").select("*")
       ]);
     }).then(function (res) {
@@ -278,10 +282,15 @@
   }
   function saveEvent(e) {
     var row = { date: e.date, time: e.time, category: e.category, title: e.title, description: e.description,
-      place: e.place, price: e.price, featured: e.featured, hue: e.hue };
+      place: e.place, price: e.price, featured: e.featured, hue: e.hue,
+      repeat_weekly: !!e.repeat_weekly, repeat_until: e.repeat_weekly && e.repeat_until ? e.repeat_until : null, contact: e.contact || null };
     return client().then(function (sb) {
       return (e.id ? sb.from("events").update(row).eq("id", e.id) : sb.from("events").insert(row)).select().single();
-    }).then(data);
+    }).then(data).catch(function (err) {
+      // Colonnes de l'agenda hebdomadaire absentes : supabase/events-weekly.sql pas encore lancé.
+      if (/repeat_|contact/.test(err && err.message || "")) throw new Error(window.YD.t("admin.eventsSqlMissing"));
+      throw err;
+    });
   }
   function deleteEvent(id) {
     return client().then(function (sb) { return sb.from("events").delete().eq("id", id); }).then(data);

@@ -8,6 +8,18 @@
   }
   window.YD_EVENTS = [
     {
+      id: "weekly-karaoke", date: inDays(0), time: "21:00", category: "karaoke", repeat_weekly: true,
+      title: { en: "Karaoke night", fr: "Soirée karaoké" },
+      place: "Lighthouse", price: "", featured: false, hue: 300,
+      description: {}
+    },
+    {
+      id: "weekly-salsa", date: inDays(1), time: "20:30", category: "dance", repeat_weekly: true,
+      title: { en: "Salsa & bachata night", fr: "Soirée salsa & bachata" },
+      place: "Masbat", price: "Free", featured: false, hue: 20,
+      description: {}
+    },
+    {
       id: "full-moon-party", date: inDays(2), time: "22:00", category: "party",
       title: { en: "Full moon beach party", fr: "Soirée pleine lune sur la plage" },
       place: "Yalla Bar, Lighthouse", price: "200 EGP", featured: true, hue: 280,
