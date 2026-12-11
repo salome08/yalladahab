@@ -139,7 +139,7 @@
 
   // Où les créatures apparaissent (en % de la hauteur de la page).
   var CAST = [
-    { art: "jelly", top: 15, side: "end", x: "3%", w: 150, c: "--neon-pink", anim: "ocean-bob", dur: "6s" },
+    { art: "jelly", top: 15, side: "end", x: "3%", w: 150, c: "--neon-white", anim: "ocean-bob", dur: "6s" },
     { art: "school", top: 31, side: "start", x: "1%", w: 190, c: "--neon-cyan", anim: "ocean-school", dur: "16s", flip: true },
     { art: "manta", top: 46, side: "end", x: "1%", w: 230, c: "--neon-white", anim: "ocean-glide", dur: "8s" },
     { art: "seahorse", top: 61, side: "start", x: "3%", w: 90, c: "--neon-pink", anim: "ocean-bob", dur: "5s", flip: true },
@@ -184,7 +184,7 @@
     // la baudroie des abysses vit tout en bas, dans le pied de page (au-dessus de son fond noir)
     var footer = document.getElementById("site-footer");
     var abyss = el('<div class="ocean-life abyss-life" aria-hidden="true"></div>');
-    abyss.appendChild(creature({ art: "angler", side: "start", x: "6%", w: 210, c: "--neon-violet", anim: "ocean-glide", dur: "9s" }, "top:60px;"));
+    abyss.appendChild(creature({ art: "angler", side: "start", x: "6%", w: 210, c: "--neon-white", anim: "ocean-glide", dur: "9s" }, "top:60px;"));
     (footer || document.body).appendChild(abyss);
 
     var all = document.querySelectorAll(".ocean-life .creature");
