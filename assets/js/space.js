@@ -407,12 +407,28 @@
             '<div class="photo-grid" id="photo-grid"></div>' +
             '<label class="btn btn-ghost file-button">+ ' + esc(t("editor.addPhotos")) + '<input type="file" id="photo-input" accept="image/*" multiple hidden></label>' +
             '<span class="small muted" id="upload-status"></span></div>' +
+          // Synchronisation : lien « Exporter le calendrier » d'Airbnb, lu toutes les heures.
+          '<div class="full calendar-field"><label>' + esc(t("cal.label")) +
+            '<input name="ical" type="url" inputmode="url" dir="ltr" placeholder="https://www.airbnb.com/calendar/ical/….ics?s=…"></label>' +
+            '<p class="small muted">' + esc(t("cal.help")) + "</p>" +
+            '<details class="small muted"><summary>' + esc(t("cal.how")) + "</summary><ol>" +
+              ["cal.step1", "cal.step2", "cal.step3"].map(function (k) { return "<li>" + esc(t(k)) + "</li>"; }).join("") + "</ol></details>" +
+            '<p class="small" id="cal-status"></p></div>' +
           '<div class="full form-actions"><a class="btn btn-ghost" href="' + back + '">' + esc(t("editor.cancel")) + "</a>" +
             '<button class="btn" type="submit">' + esc(t(existing ? "editor.submitEdit" : "editor.submitNew")) + "</button></div>" +
         "</form>";
 
       var form = document.getElementById("listing-form");
       form.elements.area.value = l.area;
+      var calendarBefore = "";
+      if (existing && DB.calendarOf) DB.calendarOf(existing.id).then(function (cal) {
+        if (!cal) return;
+        calendarBefore = cal.ical_url;
+        form.elements.ical.value = cal.ical_url;
+        document.getElementById("cal-status").textContent = cal.last_error
+          ? t("cal.error")
+          : cal.last_sync ? t("cal.synced", { date: new Date(cal.last_sync).toLocaleString(YD.lang()) }) : "";
+      }, console.error);
 
       // Point approximatif d'Airbnb (vide tant que l'annonce n'a pas été importée).
       var point = { lat: l.lat == null ? null : l.lat, lng: l.lng == null ? null : l.lng };
@@ -584,13 +600,23 @@
           ownerId: profile.is_admin ? user.id : null,
           status: profile.is_admin ? "published" : null
         };
+        var ical = f.ical.value.trim();
+        if (ical && !/^https:\/\//.test(ical)) { showMessage(t("cal.badUrl"), true); return; }
         busy(form, true);
         DB.saveListing(data).then(function (saved) {
-          if (fromAdmin) { window.location.href = "admin.html"; return; }
-          if (existing) listings[listings.indexOf(existing)] = saved;
-          else listings.unshift(saved);
-          drawHome();
-          showMessage(t(saved.status === "pending" ? "editor.sentForReview" : "editor.savedOk"));
+          // Le calendrier ne bloque jamais l'enregistrement de l'annonce : en cas d'erreur, on le signale seulement.
+          var calendar = ical === calendarBefore ? Promise.resolve("") : DB.saveCalendar(saved.id, ical).then(function (r) {
+            return r && r.error ? t("cal.error") : "";
+          }, function (err) { console.error(err); return t("cal.error"); });
+          return calendar.then(function (calWarning) {
+            if (fromAdmin && !calWarning) { window.location.href = "admin.html"; return; }
+            if (fromAdmin) { calendarBefore = ical; busy(form, false); showMessage(t("editor.savedOk") + " " + calWarning, true); return; }
+            if (existing) listings[listings.indexOf(existing)] = saved;
+            else listings.unshift(saved);
+            drawHome();
+            var msg = t(saved.status === "pending" ? "editor.sentForReview" : "editor.savedOk");
+            showMessage(calWarning ? msg + " " + calWarning : msg, Boolean(calWarning));
+          });
         }, function (err) { busy(form, false); showError(err); });
       });
     }

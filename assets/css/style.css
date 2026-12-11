@@ -834,3 +834,18 @@ body.db-on .demo-note { display: none; }
 .footer-social { display: flex; gap: 10px; margin-top: 14px; }
 .footer-social a { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; }
 .footer-social a:hover { background: rgba(255, 255, 255, .2); color: #7fe6f5; }
+/* Disponibilités (calendrier Airbnb synchronisé) */
+.cal-months { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin: 8px 0 10px; }
+.cal-month h3 { margin: 0 0 8px; font-size: 1rem; text-transform: capitalize; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: .85rem; }
+.cal-grid b { font-size: .72rem; color: var(--muted); text-transform: uppercase; padding-bottom: 2px; }
+.cal-grid span { padding: 6px 0; border-radius: 8px; }
+.cal-grid .free { background: var(--success-soft); color: var(--success); font-weight: 600; }
+.cal-grid .taken { color: var(--muted); text-decoration: line-through; background: var(--surface-2); opacity: .7; }
+.cal-grid .past { color: var(--muted); opacity: .35; }
+.cal-key { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: middle; }
+.cal-key.taken { background: var(--surface-2); border: 1px solid var(--line); }
+.cal-key.free { background: var(--success-soft); border: 1px solid var(--success); }
+.calendar-field details { margin-top: 6px; }
+.calendar-field details ol { margin: 6px 0 0; padding-inline-start: 20px; }
+#dates-busy { margin: 0 0 10px; }
