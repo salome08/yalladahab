@@ -249,12 +249,12 @@
   function saveEvent(e) {
     var row = { date: e.date, time: e.time, category: e.category, title: e.title, description: e.description,
       place: e.place, price: e.price, featured: e.featured, hue: e.hue,
-      repeat_weekly: !!e.repeat_weekly, repeat_until: e.repeat_weekly && e.repeat_until ? e.repeat_until : null };
+      repeat_weekly: !!e.repeat_weekly, repeat_until: e.repeat_weekly && e.repeat_until ? e.repeat_until : null, contact: e.contact || null };
     return client().then(function (sb) {
       return (e.id ? sb.from("events").update(row).eq("id", e.id) : sb.from("events").insert(row)).select().single();
     }).then(data).catch(function (err) {
       // Colonnes de l'agenda hebdomadaire absentes : supabase/events-weekly.sql pas encore lancé.
-      if (/repeat_/.test(err && err.message || "")) throw new Error(window.YD.t("admin.eventsSqlMissing"));
+      if (/repeat_|contact/.test(err && err.message || "")) throw new Error(window.YD.t("admin.eventsSqlMissing"));
       throw err;
     });
   }

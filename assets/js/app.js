@@ -669,6 +669,10 @@
     });
   }
 
+  // Soirées d'un côté, cours / ateliers / sorties de jour de l'autre.
+  var NIGHT_CATS = ["party", "music", "dance", "karaoke", "quiz"];
+  function isNight(e) { return NIGHT_CATS.indexOf(e.category) !== -1; }
+
   function everyText(e) {
     return t("events.every", { day: formatDate(e.date, { weekday: "long" }) });
   }
@@ -701,7 +705,21 @@
           (e.price ? "<span>" + bidi(e.price) + "</span>" : "") +
           (e.repeat_weekly ? '<span class="event-every">↻ ' + esc(everyText(e)) + "</span>" : "") + "</p>" +
         (desc ? '<p class="event-desc">' + bidi(desc) + "</p>" : "") +
+        eventContactHtml(e) +
       "</div></article>";
+  }
+
+  // Contact de l'organisateur : un numéro (bouton WhatsApp) ou un lien (Instagram, Facebook, site).
+  function eventContactHtml(e) {
+    var c = (e.contact || "").trim();
+    if (!c) return "";
+    if (/^https?:\/\//i.test(c)) {
+      return '<a class="btn btn-small btn-ghost event-contact" href="' + esc(c) + '" target="_blank" rel="noopener">' + esc(t("events.moreInfo")) + "</a>";
+    }
+    var digits = c.replace(/[^0-9]/g, "");
+    if (digits.length < 8) return "";
+    var text = t("events.waText", { title: loc(e.title) });
+    return '<a class="btn btn-small btn-whatsapp event-contact" href="https://wa.me/' + digits + "?text=" + encodeURIComponent(text) + '" target="_blank" rel="noopener">WhatsApp</a>';
   }
 
   function dayTitle(date, today) {
@@ -799,7 +817,10 @@
     var row = document.getElementById("featured-listings");
     row.innerHTML = featured.map(listingCard).join("");
     initHomeCarousel(row);
-    var homeEvents = eventOccurrences(cairoDay(), 7).slice(0, 3);
+    var homeAll = eventOccurrences(cairoDay(), 7);
+    // Accueil : les soirées d'abord, complétées par le reste si besoin.
+    var homeEvents = homeAll.filter(function (o) { return isNight(o.ev); }).concat(homeAll.filter(function (o) { return !isNight(o.ev); }))
+      .slice(0, 3).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.ev.time || "") < (b.ev.time || "") ? -1 : 1; });
     var homeBox = document.getElementById("home-events");
     homeBox.innerHTML = homeEvents.map(eventCard).join("");
     if (!homeEvents.length) homeBox.closest("section").hidden = true;
@@ -1128,16 +1149,15 @@
     var week = eventOccurrences(today, 7);
     // Plus tard : seulement les événements uniques (les hebdomadaires sont déjà dans la semaine).
     var later = eventOccurrences(addDays(today, 7), 0).filter(function (o) { return !o.ev.repeat_weekly; });
-    var cats = [];
-    week.concat(later).forEach(function (o) { if (cats.indexOf(o.ev.category) === -1) cats.push(o.ev.category); });
+    var all = week.concat(later);
+    var hasNight = all.some(function (o) { return isNight(o.ev); }), hasDay = all.some(function (o) { return !isNight(o.ev); });
     var tabs = document.getElementById("event-tabs");
     var current = "";
-    function keep(o) { return !current || o.ev.category === current; }
+    function keep(o) { return !current || (current === "night") === isNight(o.ev); }
     function draw() {
-      tabs.hidden = cats.length < 2;
-      tabs.innerHTML = [""].concat(cats).map(function (c) {
-        return '<button type="button" data-cat="' + c + '"' + (c === current ? ' aria-pressed="true"' : ' aria-pressed="false"') + ">" +
-          esc(c ? t("cat." + c) : t("events.all")) + "</button>";
+      tabs.hidden = !(hasNight && hasDay);
+      tabs.innerHTML = [["", "events.all"], ["night", "events.nights"], ["day", "events.classes"]].map(function (c) {
+        return '<button type="button" data-cat="' + c[0] + '" aria-pressed="' + (c[0] === current) + '">' + esc(t(c[1])) + "</button>";
       }).join("");
       var w = week.filter(keep), l = later.filter(keep);
       document.getElementById("events-list").innerHTML =
