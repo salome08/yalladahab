@@ -1,5 +1,5 @@
 // Yalla Dahab · thème « Plongée » (essai).
-// Ajoute le décor sous-marin : rayons et bulles dans le bandeau, apnéiste sur sa corde,
+// Ajoute le décor sous-marin : rayons et bulles dans le bandeau,
 // créatures fluorescentes qui s'allument quand on descend, profondimètre, abysses en bas.
 // Tout est décoratif (aria-hidden, pointer-events: none) : rien ne change dans les annonces
 // ni dans le contact WhatsApp.
@@ -169,20 +169,8 @@
     seeds.forEach(function (s) {
       bubbles += '<i style="left:' + s[0] + "%;--s:" + s[1] + "px;--d:" + s[2] + "s;--w:" + s[3] + 's"></i>';
     });
-    var diver =
-      '<div class="ocean-diver" aria-hidden="true"><span class="rope"></span>' +
-        '<svg viewBox="0 0 80 240"><g fill="#052036" fill-opacity=".9" stroke="rgba(127,230,245,.55)" stroke-width="1.2">' +
-          '<g class="kick"><path d="M36 78C30 60 16 44 5 27C17 31 29 30 40 17C51 30 63 31 75 27C64 44 50 60 44 78Z"/></g>' +
-          '<path d="M36 76C33 98 30 120 29 141C26 159 25 177 27 192C28 198 32 201 36 202H44C48 201 52 198 53 192C55 177 54 159 51 141C50 120 47 98 44 76Z"/>' +
-          '<path fill="none" d="M27 190C21 176 20 160 23 146M53 190C59 176 60 160 57 146"/>' +
-          '<circle cx="40" cy="210" r="10"/>' +
-          '<path fill="none" stroke="#7fe6f5" stroke-width="2.2" stroke-linecap="round" d="M34 211h12"/>' +
-        "</g>" +
-        '<g class="breath" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.2"><circle cx="54" cy="198" r="2.5"/><circle cx="58" cy="182" r="3.2"/><circle cx="55" cy="164" r="2"/></g>' +
-        "</svg>" +
-      "</div>";
     hero.insertAdjacentHTML("afterbegin",
-      '<div class="ocean-rays" aria-hidden="true"></div><div class="ocean-bubbles" aria-hidden="true">' + bubbles + "</div>" + diver);
+      '<div class="ocean-rays" aria-hidden="true"></div><div class="ocean-bubbles" aria-hidden="true">' + bubbles + "</div>");
   }
 
   function addLife() {
