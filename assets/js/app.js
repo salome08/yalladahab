@@ -635,27 +635,93 @@
       "</div></a>";
   }
 
-  function eventCard(e) {
-    var d = new Date(e.date + "T12:00:00");
-    return '<article class="card event-card' + (e.featured ? " is-featured" : "") + '" id="' + esc(e.id) + '">' +
-      '<div class="event-date" style="--h:' + e.hue + '"><span>' + d.getDate() + "</span><small>" +
-        esc(formatDate(e.date, { month: "short" })) + "</small></div>" +
+  // ---------- Agenda ----------
+  // Un événement a une date. S'il est « chaque semaine » (repeat_weekly), il revient
+  // le même jour de la semaine à partir de cette date, jusqu'à repeat_until si elle est remplie.
+  function addDays(iso, n) {
+    var d = new Date(iso + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function weekdayOf(iso) { return new Date(iso + "T12:00:00Z").getUTCDay(); }
+
+  // Toutes les dates d'événements entre from (inclus) et from + days (exclu).
+  function eventOccurrences(from, days) {
+    var to = days ? addDays(from, days) : "9999-12-31";
+    var out = [];
+    EVENTS.forEach(function (e) {
+      if (!e.date) return;
+      if (e.repeat_weekly) {
+        var d = e.date > from ? e.date : from;
+        d = addDays(d, (weekdayOf(e.date) - weekdayOf(d) + 7) % 7);
+        for (; d < to && (!e.repeat_until || d <= e.repeat_until); d = addDays(d, 7)) {
+          out.push({ ev: e, date: d });
+          if (!days) break;
+        }
+      } else if (e.date >= from && e.date < to) {
+        out.push({ ev: e, date: e.date });
+      }
+    });
+    return out.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      if ((a.ev.time || "99") !== (b.ev.time || "99")) return (a.ev.time || "99") < (b.ev.time || "99") ? -1 : 1;
+      return a.ev.featured === b.ev.featured ? 0 : a.ev.featured ? -1 : 1;
+    });
+  }
+
+  function everyText(e) {
+    return t("events.every", { day: formatDate(e.date, { weekday: "long" }) });
+  }
+
+  // Carte (page d'accueil) : bloc date + titre.
+  function eventCard(o) {
+    var e = o.ev, date = o.date;
+    var d = new Date(date + "T12:00:00");
+    return '<a class="card event-card' + (e.featured ? " is-featured" : "") + '" href="events.html#d-' + date + '">' +
+      '<div class="event-date" style="--h:' + (e.hue == null ? 200 : e.hue) + '"><span>' + d.getDate() + "</span><small>" +
+        esc(formatDate(date, { month: "short" })) + "</small></div>" +
       '<div class="card-body">' +
         (e.featured ? '<span class="badge badge-featured">★ ' + esc(t("events.featured")) + "</span> " : "") +
         '<span class="badge">' + esc(t("cat." + e.category)) + "</span>" +
         "<h3>" + locHtml(e.title) + "</h3>" +
-        '<p class="card-meta">' + esc(formatDate(e.date, { weekday: "long" })) + " · " + esc(e.time) + " · " + bidi(e.place) + "</p>" +
-        "<p>" + locHtml(e.description) + "</p>" +
-        '<p class="price"><strong>' + bidi(e.price) + "</strong></p>" +
+        '<p class="card-meta">' + esc(formatDate(date, { weekday: "long" })) + (e.time ? " · " + esc(e.time) : "") + (e.place ? " · " + bidi(e.place) : "") + "</p>" +
+      "</div></a>";
+  }
+
+  // Ligne de l'agenda : heure, titre, lieu, prix.
+  function eventRow(o) {
+    var e = o.ev;
+    var desc = loc(e.description);
+    return '<article class="event-row' + (e.featured ? " is-featured" : "") + '" id="' + esc(e.id) + '">' +
+      '<div class="event-time"><bdi>' + esc(e.time || "–") + "</bdi></div>" +
+      '<div class="event-main">' +
+        "<h3>" + locHtml(e.title) + (e.featured ? ' <span class="badge badge-featured">★ ' + esc(t("events.featured")) + "</span>" : "") + "</h3>" +
+        '<p class="event-meta"><span class="badge">' + esc(t("cat." + e.category)) + "</span>" +
+          (e.place ? '<span class="event-place">📍 ' + bidi(e.place) + "</span>" : "") +
+          (e.price ? "<span>" + bidi(e.price) + "</span>" : "") +
+          (e.repeat_weekly ? '<span class="event-every">↻ ' + esc(everyText(e)) + "</span>" : "") + "</p>" +
+        (desc ? '<p class="event-desc">' + bidi(desc) + "</p>" : "") +
       "</div></article>";
   }
 
-  function upcomingEvents() {
-    var today = new Date().toISOString().slice(0, 10);
-    return EVENTS.filter(function (e) { return e.date >= today; }).sort(function (a, b) {
-      if (a.featured !== b.featured) return a.featured ? -1 : 1;
-      return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+  function dayTitle(date, today) {
+    var label = formatDate(date, { weekday: "long", day: "numeric", month: "long" });
+    if (date === today) return t("events.today") + " · " + label;
+    if (date === addDays(today, 1)) return t("events.tomorrow") + " · " + label;
+    return label;
+  }
+
+  function dayGroups(list, today) {
+    var html = "", current = "";
+    list.forEach(function (o) {
+      if (o.date !== current) {
+        if (current) html += "</div></section>";
+        current = o.date;
+        html += '<section class="event-day" id="d-' + o.date + '"><h3 class="event-day-title">' + esc(dayTitle(o.date, today)) + '</h3><div class="event-rows">';
+      }
+      html += eventRow(o);
     });
+    return html + (current ? "</div></section>" : "");
   }
 
   // ---------- Pages ----------
@@ -733,7 +799,10 @@
     var row = document.getElementById("featured-listings");
     row.innerHTML = featured.map(listingCard).join("");
     initHomeCarousel(row);
-    document.getElementById("home-events").innerHTML = upcomingEvents().slice(0, 3).map(eventCard).join("");
+    var homeEvents = eventOccurrences(cairoDay(), 7).slice(0, 3);
+    var homeBox = document.getElementById("home-events");
+    homeBox.innerHTML = homeEvents.map(eventCard).join("");
+    if (!homeEvents.length) homeBox.closest("section").hidden = true;
     renderBanners("home");
   }
 
@@ -1055,19 +1124,26 @@
   }
 
   function initEvents() {
+    var today = cairoDay();
+    var week = eventOccurrences(today, 7);
+    // Plus tard : seulement les événements uniques (les hebdomadaires sont déjà dans la semaine).
+    var later = eventOccurrences(addDays(today, 7), 0).filter(function (o) { return !o.ev.repeat_weekly; });
     var cats = [];
-    EVENTS.forEach(function (e) { if (cats.indexOf(e.category) === -1) cats.push(e.category); });
+    week.concat(later).forEach(function (o) { if (cats.indexOf(o.ev.category) === -1) cats.push(o.ev.category); });
     var tabs = document.getElementById("event-tabs");
     var current = "";
+    function keep(o) { return !current || o.ev.category === current; }
     function draw() {
+      tabs.hidden = cats.length < 2;
       tabs.innerHTML = [""].concat(cats).map(function (c) {
         return '<button type="button" data-cat="' + c + '"' + (c === current ? ' aria-pressed="true"' : ' aria-pressed="false"') + ">" +
           esc(c ? t("cat." + c) : t("events.all")) + "</button>";
       }).join("");
-      var list = upcomingEvents().filter(function (e) { return !current || e.category === current; });
-      document.getElementById("events-list").innerHTML = list.length
-        ? list.map(eventCard).join("")
-        : '<p class="empty">' + esc(t("events.empty")) + "</p>";
+      var w = week.filter(keep), l = later.filter(keep);
+      document.getElementById("events-list").innerHTML =
+        '<h2 class="event-section">' + esc(t("events.thisWeek")) + "</h2>" +
+        (w.length ? dayGroups(w, today) : '<p class="empty">' + esc(t(EVENTS.length ? "events.empty" : "events.emptyAll")) + "</p>") +
+        (l.length ? '<h2 class="event-section">' + esc(t("events.later")) + "</h2>" + dayGroups(l, today) : "");
     }
     tabs.addEventListener("click", function (e) {
       var b = e.target.closest("button");
@@ -1078,7 +1154,7 @@
     draw();
     renderBanners("search");
     if (window.location.hash) {
-      var target = document.querySelector(window.location.hash);
+      var target = document.getElementById(window.location.hash.slice(1));
       if (target) { target.scrollIntoView(); target.classList.add("highlight"); }
     }
   }

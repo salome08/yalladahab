@@ -7,7 +7,7 @@
   var DB = window.YD_DB;
   var t = YD.t, esc = YD.esc, loc = YD.loc;
   var MAX_PHOTOS = 30;
-  var EVENT_CATEGORIES = ["party", "yoga", "diving", "market", "music", "workshop"];
+  var EVENT_CATEGORIES = ["party", "music", "dance", "karaoke", "quiz", "yoga", "diving", "market", "workshop", "other"];
 
   // ---------- Outils ----------
 
@@ -56,7 +56,7 @@
       var v = values[f.name];
       if (f.type === "i18n" || f.type === "i18nText") {
         v = v || {};
-        return ["en", "fr"].map(function (l) {
+        return (f.langs || ["en", "fr"]).map(function (l) {
           var name = f.name + "_" + l;
           var label = esc(t(f.labels[l]));
           return f.type === "i18n"
@@ -87,7 +87,7 @@
       var el = form.elements;
       if (f.type === "i18n" || f.type === "i18nText") {
         out[f.name] = {};
-        ["en", "fr"].forEach(function (l) {
+        (f.langs || ["en", "fr"]).forEach(function (l) {
           var input = el[f.name + "_" + l];
           var val = input ? input.value.trim() : "";
           if (val) out[f.name][l] = val;
@@ -599,14 +599,16 @@
   // ---------- Espace admin ----------
 
   var EVENT_FIELDS = [
-    { name: "date", type: "date", label: "admin.date", required: true },
-    { name: "time", type: "time", label: "admin.time" },
+    { name: "title", type: "i18n", langs: ["en", "fr", "ar"], labels: { en: "editor.titleEn", fr: "editor.titleFr", ar: "admin.titleAr" } },
     { name: "category", type: "select", label: "admin.category" },
     { name: "place", type: "text", label: "admin.place" },
+    { name: "date", type: "date", label: "admin.eventDate", required: true },
+    { name: "time", type: "time", label: "admin.time" },
+    { name: "repeat_weekly", type: "checkbox", label: "admin.repeatWeekly" },
+    { name: "repeat_until", type: "date", label: "admin.repeatUntil" },
     { name: "price", type: "text", label: "admin.price" },
     { name: "featured", type: "checkbox", label: "admin.featured" },
-    { name: "title", type: "i18n", labels: { en: "editor.titleEn", fr: "editor.titleFr" } },
-    { name: "description", type: "i18nText", labels: { en: "editor.descEn", fr: "editor.descFr" } }
+    { name: "description", type: "i18nText", langs: ["en", "fr", "ar"], labels: { en: "editor.descEn", fr: "editor.descFr", ar: "admin.descAr" } }
   ];
 
   var AD_FIELDS = [
@@ -624,7 +626,7 @@
   function initAdmin() {
     if (!DB.enabled) return notEnabled();
     var state = { tab: "pending", listings: [], events: [], ads: [] };
-    EVENT_FIELDS[2].options = EVENT_CATEGORIES.map(function (c) { return { value: c, label: t("cat." + c) }; });
+    EVENT_FIELDS[1].options = EVENT_CATEGORIES.map(function (c) { return { value: c, label: t("cat." + c) }; });
     AD_FIELDS[1].options = ["home", "search"].map(function (s) { return { value: s, label: t("slot." + s) }; });
 
     DB.currentUser().then(function (u) {
@@ -721,10 +723,29 @@
       }).join("") + "</div>";
     }
 
-    function drawEvents(editing) { drawCrud("events", EVENT_FIELDS, "admin.newEvent", editing, function (e) {
-      return '<strong>' + esc(YD.formatDate(e.date, { day: "numeric", month: "short", year: "numeric" })) + " " + esc(e.time) + "</strong> · " + YD.locHtml(e.title) +
-        (e.featured ? ' <span class="badge badge-featured">★</span>' : "");
-    }); }
+    // Agenda : d'abord les événements à venir et hebdomadaires, puis les passés (grisés).
+    function eventIsOver(e) {
+      var today = new Date().toISOString().slice(0, 10);
+      return e.repeat_weekly ? !!(e.repeat_until && e.repeat_until < today) : e.date < today;
+    }
+    function drawEvents(editing) {
+      state.events.sort(function (a, b) {
+        var oa = eventIsOver(a), ob = eventIsOver(b);
+        if (oa !== ob) return oa ? 1 : -1;
+        if (oa) return a.date < b.date ? 1 : -1;
+        if (!!a.repeat_weekly !== !!b.repeat_weekly) return a.repeat_weekly ? -1 : 1;
+        return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+      });
+      drawCrud("events", EVENT_FIELDS, "admin.newEvent", editing, function (e) {
+        var when = e.repeat_weekly
+          ? t("events.every", { day: YD.formatDate(e.date, { weekday: "long" }) })
+          : YD.formatDate(e.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+        return '<span class="' + (eventIsOver(e) ? "muted" : "") + '"><strong>' + esc(when) + (e.time ? " · " + esc(e.time) : "") + "</strong> · " + YD.locHtml(e.title) +
+          (e.place ? ' <span class="small muted">· <bdi>' + esc(e.place) + "</bdi></span>" : "") +
+          (e.featured ? ' <span class="badge badge-featured">★</span>' : "") +
+          (eventIsOver(e) ? ' <span class="badge">' + esc(t("admin.eventOver")) + "</span>" : "") + "</span>";
+      });
+    }
 
     function drawAds(editing) { drawCrud("ads", AD_FIELDS, "admin.newAd", editing, function (a) {
       var today = new Date().toISOString().slice(0, 10);
@@ -835,6 +856,7 @@
         '<div class="space-list crud-list">' + (items.length ? items.map(function (item) {
           return '<div class="crud-row" data-id="' + esc(item.id) + '"><span>' + summary(item) + "</span>" +
             '<span class="space-row-actions"><button type="button" class="link-button" data-edit>' + esc(t("account.edit")) + "</button>" +
+            (kind === "events" ? '<button type="button" class="link-button" data-dup>' + esc(t("admin.duplicate")) + "</button>" : "") +
             '<button type="button" class="link-button danger" data-remove-item>' + esc(t("account.delete")) + "</button></span></div>";
         }).join("") : '<p class="empty">' + esc(t("admin.empty")) + "</p>") + "</div>";
 
@@ -862,9 +884,11 @@
         if (!b) return;
         var row = b.closest(".crud-row");
         var item = row && state[kind].filter(function (x) { return x.id === row.dataset.id; })[0];
-        if (b.hasAttribute("data-new")) redraw(kind === "events" ? { date: "", category: "party", featured: false } : { slot: "home", active: true });
+        if (b.hasAttribute("data-new")) redraw(kind === "events" ? { date: "", category: "party", featured: false, repeat_weekly: false } : { slot: "home", active: true });
         if (b.hasAttribute("data-cancel")) redraw();
         if (b.hasAttribute("data-edit") && item) redraw(item);
+        // Copier un événement (même soirée, autre date) : formulaire prérempli, sans date.
+        if (b.hasAttribute("data-dup") && item) redraw(Object.assign({}, item, { id: undefined, date: "", hue: undefined }));
         if (b.hasAttribute("data-remove-item") && item && window.confirm(t("account.confirmDelete"))) {
           (kind === "events" ? DB.deleteEvent(item.id) : DB.deleteAd(item.id)).then(function () {
             state[kind] = state[kind].filter(function (x) { return x !== item; });
