@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import vm from "node:vm";
 import { shareImageName, makeShareImages } from "./share-images.mjs";
+import { writeGuidePages, siteChrome } from "./guide-pages.mjs";
 
 const SITE = "https://yalladahab.com";
 const OUT = "stay";
@@ -161,9 +162,10 @@ function writeHomeCards(listings, slugOf) {
 }
 
 // Plan du site pour Google (sitemap.xml) : les pages publiques + une adresse par annonce en ligne.
-function writeSitemap(listings, slugOf) {
+function writeSitemap(listings, slugOf, guides = []) {
   const day = (d) => (d ? String(d).slice(0, 10) : "");
   const pages = ["", "listings.html", "events.html", "host.html", "advertise.html"].map((p) => ({ loc: `${SITE}/${p}` }));
+  for (const g of guides) pages.push({ loc: `${SITE}/${g}` });
   for (const l of listings) pages.push({ loc: `${SITE}/${OUT}/${slugOf[l.id]}`, lastmod: day(l.updated_at || l.created_at) });
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     pages.map((p) => `  <url><loc>${esc(p.loc)}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ""}</url>`).join("\n") +
@@ -222,5 +224,13 @@ for (const f of fs.readdirSync(OUT)) if (f.endsWith(".html") && !keep.has(f)) fs
 const keepImg = new Set([...imageOf.values()].map((f) => f.slice(IMG.length + 1)));
 for (const f of fs.readdirSync(IMG)) if (!keepImg.has(f)) fs.unlinkSync(`${IMG}/${f}`);
 writeHomeCards(listings, slugOf);
-writeSitemap(listings.filter((l) => safeId(slugOf[l.id] || "")), slugOf);
+// Pages guide pour Google (dahab/assala.html, dahab/monthly-rent.html…).
+const withSlug = listings.filter((l) => safeId(slugOf[l.id] || ""));
+let guides = [];
+try {
+  guides = writeGuidePages({ listings: withSlug, slugOf, site: SITE, chrome: siteChrome(), h: { esc, money, nightPrice, areaLabel, text, EN } });
+} catch (e) {
+  console.log(`Pages guide non créées : ${e.message}`);
+}
+writeSitemap(withSlug, slugOf, guides);
 console.log(`${listings.length} annonce(s), ${keep.size} page(s) de partage dans ${OUT}/, ${keepImg.size} image(s) d'aperçu dans ${IMG}/`);
