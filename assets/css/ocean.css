@@ -34,6 +34,7 @@
   --neon-pink: #e0309f;
   --neon-lime: #4fae00;
   --neon-violet: #7b4dff;
+  --neon-white: #ffffff;
   --neon-amber: #f0a000;
   --neon-glow: .6;
   --creature-opacity: .62;
@@ -65,6 +66,7 @@
     --neon-pink: #ff4fd8;
     --neon-lime: #b6ff3b;
     --neon-violet: #a98bff;
+    --neon-white: #f2fdff;
     --neon-amber: #ffd04a;
     --neon-glow: .7;
     --creature-opacity: .6;
@@ -96,6 +98,7 @@
   --neon-pink: #ff4fd8;
   --neon-lime: #b6ff3b;
   --neon-violet: #a98bff;
+  --neon-white: #f2fdff;
   --neon-amber: #ffd04a;
   --neon-glow: .7;
   --creature-opacity: .6;
