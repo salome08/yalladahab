@@ -35,8 +35,8 @@
   --neon-lime: #4fae00;
   --neon-violet: #7b4dff;
   --neon-amber: #f0a000;
-  --neon-glow: .85;
-  --creature-opacity: 1;
+  --neon-glow: .6;
+  --creature-opacity: .62;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -66,8 +66,8 @@
     --neon-lime: #b6ff3b;
     --neon-violet: #a98bff;
     --neon-amber: #ffd04a;
-    --neon-glow: 1;
-    --creature-opacity: 1;
+    --neon-glow: .7;
+    --creature-opacity: .6;
   }
 }
 
@@ -97,8 +97,8 @@
   --neon-lime: #b6ff3b;
   --neon-violet: #a98bff;
   --neon-amber: #ffd04a;
-  --neon-glow: 1;
-  --creature-opacity: 1;
+  --neon-glow: .7;
+  --creature-opacity: .6;
 }
 
 /* ---------- L'eau qui s'assombrit ---------- */
@@ -110,10 +110,6 @@ main, #site-footer { position: relative; z-index: 1; }
 :root[data-theme="dark"] .btn:hover { box-shadow: 0 0 0 1px rgba(95, 227, 255, .5), 0 0 22px rgba(95, 227, 255, .35); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn:hover { box-shadow: 0 0 0 1px rgba(95, 227, 255, .5), 0 0 22px rgba(95, 227, 255, .35); } }
 
-/* Logo : même dessin, couleurs de l'eau */
-.logo-mark rect { fill: #0a6f8c; }
-.logo-mark circle { fill: #ff7d6b; }
-.logo-mark path + path { stroke: #7fe6f5; }
 
 /* ---------- Bandeau d'accueil : sous la surface ---------- */
 .hero {
@@ -162,23 +158,6 @@ main, #site-footer { position: relative; z-index: 1; }
   100% { transform: translate(-6px, -100vh); opacity: 0; }
 }
 
-/* l'apnéiste qui descend le long de la corde */
-.ocean-diver {
-  position: absolute; z-index: 1; pointer-events: none; top: 0; bottom: 0; inset-inline-end: 7%; width: 120px;
-}
-.ocean-diver .rope { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 2px dashed rgba(255, 255, 255, .35); }
-.ocean-diver svg {
-  position: absolute; left: 50%; top: 3%; width: 64px; margin-left: -37px; overflow: visible;
-  filter: drop-shadow(0 0 10px rgba(127, 230, 245, .25));
-  animation: ocean-dive 9s ease-in-out infinite alternate;
-}
-@keyframes ocean-dive { from { transform: translateY(-4%); } to { transform: translateY(14%); } }
-@media (max-width: 860px) { .ocean-diver { inset-inline-end: 2%; opacity: .55; } }
-@media (max-width: 560px) { .ocean-diver { width: 70px; inset-inline-end: -10px; opacity: .4; } .ocean-diver svg { width: 46px; margin-left: -26px; } }
-.ocean-diver .kick { animation: ocean-kick 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
-@keyframes ocean-kick { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
-.ocean-diver .breath { animation: ocean-pulse 3s ease-in-out infinite; }
-
 /* ---------- Créatures fluorescentes ---------- */
 .ocean-life { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 :root[data-theme="dark"] .ocean-life { mix-blend-mode: screen; }
@@ -196,14 +175,14 @@ main, #site-footer { position: relative; z-index: 1; }
 .creature svg {
   display: block; width: 100%; height: auto; overflow: visible;
   fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
-  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 calc(12px * var(--neon-glow)) currentColor);
+  filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 calc(12px * var(--neon-glow)) currentColor);
 }
 .creature .fill { fill: currentColor; fill-opacity: .12; }
 .creature .dot { fill: currentColor; stroke: none; }
 .creature .soft { opacity: .55; }
 /* la bioluminescence s'allume par à-coups, comme une vraie méduse */
 @keyframes ocean-flash {
-  0% { opacity: 0; } 18% { opacity: 1; } 30% { opacity: .25; } 45% { opacity: 1; } 60% { opacity: .5; } 100% { opacity: var(--creature-opacity); }
+  0% { opacity: 0; } 18% { opacity: var(--creature-opacity); } 30% { opacity: calc(var(--creature-opacity) * .25); } 45% { opacity: var(--creature-opacity); } 60% { opacity: calc(var(--creature-opacity) * .5); } 100% { opacity: var(--creature-opacity); }
 }
 .creature.lit .move { animation: var(--anim) var(--dur, 7s) ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
 .creature.lit .pulse { animation: ocean-pulse 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -251,7 +230,7 @@ main, #site-footer { position: relative; z-index: 1; }
 @media (max-width: 1599px) { .depth-gauge .zone { display: none; } }
 @media (max-width: 560px) { .depth-gauge { bottom: 12px; inset-inline-end: 10px; } }
 
-/* corde verticale avec l'apnéiste, sur grand écran */
+/* corde verticale avec le repère de profondeur, sur grand écran */
 .depth-rail { display: none; }
 @media (min-width: 1280px) {
   .depth-rail {
@@ -280,7 +259,7 @@ main, #site-footer { position: relative; z-index: 1; }
 
 /* ---------- Mouvement réduit : tout reste allumé mais immobile ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .ocean-rays, .ocean-bubbles i, .ocean-diver svg, .ocean-diver .kick, .ocean-diver .breath, .creature, .creature.lit, .creature.lit * { animation: none !important; transition: none !important; }
+  .ocean-rays, .ocean-bubbles i, .creature, .creature.lit, .creature.lit * { animation: none !important; transition: none !important; }
   .ocean-bubbles { display: none; }
   .creature { opacity: var(--creature-opacity); transform: none; }
 }
@@ -295,3 +274,12 @@ main, #site-footer { position: relative; z-index: 1; }
 /* la baudroie nage vers le centre de la page */
 .abyss-life .creature svg { transform: scaleX(-1); }
 [dir="rtl"] .abyss-life .creature svg { transform: none; }
+
+/* Logo « soleil aux vagues » (2026-12-11) : soleil couchant (dégradé), mer, nom + « STAYS IN DAHAB ». */
+.logo-full { height: 48px; width: auto; display: block; flex-shrink: 0; }
+.logo-full .lm-sea { fill: #0a6f8c; }
+.logo-full .lm-name { fill: var(--ink); }
+.logo-full .lm-tag { fill: var(--muted); }
+:root[data-theme="dark"] .logo-full .lm-sea { fill: #2a9bbd; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-full .lm-sea { fill: #2a9bbd; } }
+@media (max-width: 480px) { .logo-full { height: 38px; } }
