@@ -110,10 +110,6 @@ main, #site-footer { position: relative; z-index: 1; }
 :root[data-theme="dark"] .btn:hover { box-shadow: 0 0 0 1px rgba(95, 227, 255, .5), 0 0 22px rgba(95, 227, 255, .35); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn:hover { box-shadow: 0 0 0 1px rgba(95, 227, 255, .5), 0 0 22px rgba(95, 227, 255, .35); } }
 
-/* Logo : même dessin, couleurs de l'eau */
-.logo-mark rect { fill: #0a6f8c; }
-.logo-mark circle { fill: #ff7d6b; }
-.logo-mark path + path { stroke: #7fe6f5; }
 
 /* ---------- Bandeau d'accueil : sous la surface ---------- */
 .hero {
@@ -295,3 +291,12 @@ main, #site-footer { position: relative; z-index: 1; }
 /* la baudroie nage vers le centre de la page */
 .abyss-life .creature svg { transform: scaleX(-1); }
 [dir="rtl"] .abyss-life .creature svg { transform: none; }
+
+/* Logo « soleil aux vagues » (2026-12-11) : soleil couchant (dégradé), mer, nom + « STAYS IN DAHAB ». */
+.logo-full { height: 48px; width: auto; display: block; flex-shrink: 0; }
+.logo-full .lm-sea { fill: #0a6f8c; }
+.logo-full .lm-name { fill: var(--ink); }
+.logo-full .lm-tag { fill: var(--muted); }
+:root[data-theme="dark"] .logo-full .lm-sea { fill: #2a9bbd; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-full .lm-sea { fill: #2a9bbd; } }
+@media (max-width: 480px) { .logo-full { height: 38px; } }
