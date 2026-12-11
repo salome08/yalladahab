@@ -990,6 +990,7 @@
           (hasPoint(l)
             ? '<p><a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.lat + "," + l.lng) + '" target="_blank" rel="noopener">📍 ' + esc(t("listing.mapPoint")) + '</a><br><span class="small muted">' + esc(t("listing.mapPointNote")) + "</span></p>"
             : '<p><a href="https://maps.google.com/?q=' + encodeURIComponent((l.area === "near-dahab" || l.area === "other-dahab" ? "" : t("area." + l.area) + ", ") + "Dahab, Egypt") + '" target="_blank" rel="noopener">📍 ' + esc(t("listing.map")) + "</a></p>") +
+          '<div id="availability"></div>' +
         "</div>" +
         '<aside class="contact-box">' +
           '<p class="price">' + priceHtml(l) + "</p>" +
@@ -998,6 +999,7 @@
             "<label>" + esc(t("listing.from")) + '<input type="date" id="date-from"></label>' +
             "<label>" + esc(t("listing.to")) + '<input type="date" id="date-to"></label>' +
           "</div>" +
+          '<p class="message message-error small" id="dates-busy" hidden>' + esc(t("cal.taken")) + "</p>" +
           '<a class="btn btn-whatsapp btn-block" id="wa-contact" target="_blank" rel="noopener">' + esc(t("listing.contact")) + "</a>" +
           '<p class="small muted">' + esc(t("listing.contactNote")) + "</p>" +
           '<div class="share">' +
@@ -1016,8 +1018,19 @@
         : "";
       wa.href = waLink(l.host.whatsapp, t("listing.waMessage", { host: l.host.name, title: title, dates: dates }));
     }
-    from.addEventListener("change", function () { to.min = from.value; updateWa(); });
-    to.addEventListener("change", updateWa);
+    var busyRanges = [];
+    // Prévient si les dates choisies tombent sur une réservation Airbnb (départ non compris).
+    function checkBusy() {
+      var taken = from.value && to.value && busyRanges.some(function (r) { return from.value < r.ends && to.value > r.starts; });
+      document.getElementById("dates-busy").hidden = !taken;
+    }
+    from.addEventListener("change", function () { to.min = from.value; updateWa(); checkBusy(); });
+    to.addEventListener("change", function () { updateWa(); checkBusy(); });
+    if (DB && DB.enabled && DB.busyDates) DB.busyDates(l.id).then(function (ranges) {
+      busyRanges = ranges || [];
+      if (busyRanges.length) document.getElementById("availability").innerHTML = availabilityHtml(busyRanges);
+      checkBusy();
+    }, function (err) { console.error(err); });
     wa.addEventListener("click", function () { track([{ kind: "whatsapp", page: "listing", listing_id: l.id }]); });
     var today = new Date().toISOString().slice(0, 10);
     from.min = today; to.min = today;
@@ -1041,6 +1054,38 @@
   // et chaque photo s'ouvre en plein écran. `desktopFrom` : sur ordinateur, les photos
   // avant cet index sont masquées (déjà affichées en grand au-dessus).
   var CHEVRON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // ---------- Disponibilités (calendrier Airbnb synchronisé, supabase/calendar.sql) ----------
+
+  function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+  // Trois mois à partir de ce mois-ci ; les nuits réservées sont barrées.
+  function availabilityHtml(busy) {
+    var today = isoDay(new Date());
+    var first = new Date();
+    first.setDate(1);
+    var locale = lang === "ar" ? "ar-EG" : lang;
+    var months = [0, 1, 2].map(function (offset) {
+      var m = new Date(first.getFullYear(), first.getMonth() + offset, 1);
+      var days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+      var lead = (m.getDay() + 6) % 7; // semaine qui commence le lundi
+      var cells = [];
+      for (var i = 0; i < lead; i++) cells.push("<span></span>");
+      for (var d = 1; d <= days; d++) {
+        var iso = isoDay(new Date(m.getFullYear(), m.getMonth(), d));
+        var taken = busy.some(function (r) { return iso >= r.starts && iso < r.ends; });
+        cells.push('<span class="' + (iso < today ? "past" : taken ? "taken" : "free") + '">' + d + "</span>");
+      }
+      var head = [1, 2, 3, 4, 5, 6, 0].map(function (wd) {
+        return "<b>" + esc(new Date(2024, 0, 7 + wd).toLocaleDateString(locale, { weekday: "narrow" })) + "</b>";
+      }).join("");
+      return '<div class="cal-month"><h3>' + esc(m.toLocaleDateString(locale, { month: "long", year: "numeric" })) + "</h3>" +
+        '<div class="cal-grid">' + head + cells.join("") + "</div></div>";
+    }).join("");
+    return "<h2>" + esc(t("cal.title")) + '</h2><div class="cal-months">' + months + "</div>" +
+      '<p class="small muted"><span class="cal-key free"></span> ' + esc(t("cal.legendFree")) + ' &nbsp; <span class="cal-key taken"></span> ' + esc(t("cal.legendTaken")) + "</p>" +
+      '<p class="small muted">' + esc(t("cal.note")) + "</p>";
+  }
+
   function photoStrip(photos, from, extraClass, desktopFrom) {
     var items = "";
     for (var i = from || 0; i < photos.length; i++) {

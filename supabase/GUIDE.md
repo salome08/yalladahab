@@ -64,6 +64,12 @@ Sans ça, le lien `yalladahab.com/stay/<nom>` d'une nouvelle annonce peut rester
 2. **Le donner à Supabase** : **Edge Functions** → **Secrets** → nom `GH_DISPATCH_TOKEN`, valeur le jeton → **Save**.
 3. **Brancher la base** : **SQL Editor** → **New query**, colle le contenu de `supabase/share-pages.sql` → **Run**.
 
+## 12. Calendrier Airbnb
+
+1. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**, nom `sync-calendars`, colle `supabase/functions/sync-calendars/index.ts`, **Deploy function**, puis désactive **Enforce JWT Verification** dans **Details**.
+2. **SQL Editor** → **New query**, colle `supabase/calendar.sql` → **Run** (tables `listing_calendars` et `listing_busy`, lecture des calendriers toutes les heures avec pg_cron).
+3. Chaque hôte colle le lien « Exporter le calendrier » d'Airbnb dans son annonce.
+
 ## Bon à savoir
 
 - **Emails de connexion** : Supabase envoie gratuitement quelques emails par heure seulement. C'est suffisant au lancement ; avec plus d'hôtes, il faudra brancher un service d'email (par exemple Resend, gratuit jusqu'à 3 000 emails par mois).

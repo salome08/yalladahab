@@ -214,6 +214,40 @@
     });
   }
 
+  // ---------- Calendrier Airbnb (supabase/calendar.sql + fonction sync-calendars) ----------
+
+  // Lien iCal de l'annonce (visible seulement par l'hôte et l'admin), ou null.
+  // Si le SQL n'est pas encore lancé (table absente), on fait comme s'il n'y avait pas de lien.
+  function calendarOf(listingId) {
+    return client().then(function (sb) {
+      return sb.from("listing_calendars").select("*").eq("listing_id", listingId).maybeSingle();
+    }).then(function (res) { return res.error ? null : res.data; });
+  }
+
+  // Enregistre le lien (ou le retire s'il est vide), puis lit tout de suite le calendrier.
+  // Renvoie { busy: n } ou { error: "..." }.
+  function saveCalendar(listingId, url) {
+    return client().then(function (sb) {
+      var q = url
+        ? sb.from("listing_calendars").upsert({ listing_id: listingId, ical_url: url })
+        : sb.from("listing_calendars").delete().eq("listing_id", listingId);
+      return q.then(data).then(function () {
+        return sb.functions.invoke("sync-calendars", { body: { listing_id: listingId } });
+      });
+    }).then(function (res) {
+      if (res.error) throw res.error;
+      return res.data || {};
+    });
+  }
+
+  // Périodes réservées à venir : [{ starts: "2026-11-01", ends: "2026-11-05" }] (départ non compris).
+  function busyDates(listingId) {
+    if (!enabled) return Promise.resolve([]);
+    return client().then(function (sb) {
+      return sb.from("listing_busy").select("starts, ends").eq("listing_id", listingId).order("starts");
+    }).then(function (res) { return res.error ? [] : res.data || []; });
+  }
+
   // Admin : donne une annonce au compte de l'hôte (fonction give_listing, supabase/give-listing.sql).
   function giveListing(id, email) {
     return client().then(function (sb) {
@@ -317,6 +351,7 @@
     currentUser: currentUser, signIn: signIn, verifyCode: verifyCode, onSignedIn: onSignedIn, signOut: signOut,
     profile: profile, saveProfile: saveProfile,
     myListings: myListings, allListings: allListings, getListing: getListing, pendingCount: pendingCount, importAirbnb: importAirbnb, saveListing: saveListing,
+    calendarOf: calendarOf, saveCalendar: saveCalendar, busyDates: busyDates,
     updateListing: updateListing, giveListing: giveListing, deleteListing: deleteListing, uploadPhoto: uploadPhoto,
     allEvents: allEvents, saveEvent: saveEvent, deleteEvent: deleteEvent,
     allAds: allAds, saveAd: saveAd, deleteAd: deleteAd,
