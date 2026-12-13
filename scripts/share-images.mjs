@@ -8,10 +8,10 @@ import crypto from "node:crypto";
 
 // À changer (v2, v3…) quand on modifie le dessin : toutes les images seront refaites
 // avec un nouveau nom de fichier, ce qui oblige Facebook à reprendre la nouvelle image.
-const DESIGN = "v3";
+const DESIGN = "v4";
 const THUMBS = 4;
 
-const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ffffff"/><circle cx="26" cy="15" r="6" fill="#ff8a66"/><path d="M6 25q4.5-4 9 0t9 0 10 0" fill="none" stroke="#0a6f8c" stroke-width="2.6" stroke-linecap="round"/><path d="M6 31q4.5-4 9 0t9 0 10 0" fill="none" stroke="#45c8e0" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const LOGO = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="yd-sg-share" gradientUnits="userSpaceOnUse" x1="0" y1="17" x2="0" y2="49"><stop offset="0" stop-color="#fdd47c"/><stop offset=".5" stop-color="#f9846a"/><stop offset="1" stop-color="#e85d9a"/></linearGradient><clipPath id="yd-sun-share"><circle cx="50" cy="50" r="38"/></clipPath></defs><g clip-path="url(#yd-sun-share)"><g fill="#2a9bbd"><path d="M-20 55q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0L184 63q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0Z"/><path d="M-20 68q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0L184 76q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0Z"/><path d="M-20 81q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0q8.5 -3.2 17 0t17 0L184 93q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0q-8.5 -3.2 -17 0t-17 0Z"/></g></g><path d="M18 49a32 32 0 0 1 64 0z" fill="url(#yd-sg-share)"/></svg>`;
 
 const PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=block">

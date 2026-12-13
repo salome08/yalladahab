@@ -132,7 +132,7 @@ export function writeGuidePages({ listings, slugOf, site, chrome, h }) {
   const keep = new Set();
   for (const p of pages) {
     const url = `${site}/${GUIDE_DIR}/${p.file}`;
-    const image = p.items[0] ? p.items[0].photos[0] : `${site}/assets/img/share-ocean-2.jpg`;
+    const image = p.items[0] ? p.items[0].photos[0] : `${site}/assets/img/share-home-soleil.jpg`;
     const ld = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
