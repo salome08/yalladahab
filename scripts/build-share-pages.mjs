@@ -73,7 +73,7 @@ function page(template, l, shareImage, slug) {
   // Image d'aperçu : la composition (grande photo + miniatures + bandeau vert sauge),
   // sinon la 1re photo, sinon l'image du site.
   const photo = l.photos && l.photos[0];
-  const fallback = `${SITE}/assets/img/share-ocean-2.jpg`;
+  const fallback = `${SITE}/assets/img/share-home-soleil.jpg`;
   const image = shareImage ? `${SITE}/${shareImage}` : photo || fallback;
   const sized = !!shareImage || !photo;
   const meta = [
@@ -93,7 +93,7 @@ function page(template, l, shareImage, slug) {
       `<meta property="og:image:width" content="1200">`,
       `<meta property="og:image:height" content="630">`,
     ] : []),
-    `<meta property="og:image:alt" content="${esc(photo ? text(l.title) : "Yalla Dahab: stay with Dahab locals")}">`,
+    `<meta property="og:image:alt" content="${esc(photo ? text(l.title) : "Yalla Dahab: find your home in Dahab")}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:image" content="${esc(image)}">`,
   ].join("\n  ");
