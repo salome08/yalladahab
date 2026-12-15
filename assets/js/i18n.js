@@ -3,7 +3,7 @@
 window.YD_I18N = {
   en: {
     "nav.listings": "Stays",
-    "nav.events": "What's on",
+    "nav.events": "Events",
     "nav.host": "List your place",
     "nav.advertise": "Advertise",
     "hero.title": "Find your home in Dahab",
@@ -469,7 +469,7 @@ window.YD_I18N = {
   },
   fr: {
     "nav.listings": "Logements",
-    "nav.events": "Agenda",
+    "nav.events": "Événements",
     "nav.host": "Publier mon logement",
     "nav.advertise": "Publicité",
     "hero.title": "Trouvez votre logement à Dahab",
@@ -936,7 +936,7 @@ window.YD_I18N = {
   // Arabe égyptien (masri), écrit de droite à gauche.
   ar: {
     "nav.listings": "أماكن الإقامة",
-    "nav.events": "إيه اللي بيحصل",
+    "nav.events": "إيفنتات",
     "nav.host": "اعرض مكانك",
     "nav.advertise": "أعلن معانا",
     "hero.title": "لاقي بيتك في دهب",
