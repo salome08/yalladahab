@@ -870,3 +870,21 @@ a.event-card { color: inherit; text-decoration: none; }
 .calendar-field details { margin-top: 6px; }
 .calendar-field details ol { margin: 6px 0 0; padding-inline-start: 20px; }
 #dates-busy { margin: 0 0 10px; }
+
+/* Filtres de l'agenda : type (avec icône + nombre) et quand */
+#event-tabs { display: grid; gap: 10px; margin-bottom: 22px; }
+#event-tabs .filter-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+#event-tabs .filter-row::-webkit-scrollbar { display: none; }
+#event-tabs .filter-chip { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; flex-shrink: 0; }
+#event-tabs .filter-types .filter-chip { padding: 10px 16px; font-size: .95rem; }
+#event-tabs .chip-icon { font-size: 1.05rem; line-height: 1; }
+#event-tabs .chip-count { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 700; text-align: center; }
+#event-tabs [aria-pressed="true"] .chip-count { background: rgba(127, 127, 127, .25); color: inherit; }
+#event-tabs .filter-when .filter-chip { padding: 6px 13px; font-size: .85rem; border-width: 1px; }
+#event-tabs .filter-label { align-self: center; font-size: 1rem; padding-inline-end: 2px; }
+@media (max-width: 560px) {
+  #event-tabs .filter-types { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
+  #event-tabs .filter-types .filter-chip { padding: 9px 12px; font-size: .9rem; justify-content: flex-start; }
+  #event-tabs .filter-types .chip-count { margin-inline-start: auto; }
+  #event-tabs .filter-when .filter-chip { padding: 6px 11px; font-size: .82rem; }
+}

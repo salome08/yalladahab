@@ -1189,31 +1189,51 @@
     box.querySelector(".lb-close").focus();
   }
 
+  // Trois familles pour les filtres : soirées, cours & ateliers, excursions.
+  function eventGroup(e) { return isNight(e) ? "night" : e.category === "trip" ? "trip" : "class"; }
+  var EVENT_GROUPS = [["", "✨", "events.all"], ["night", "🌙", "events.nights"], ["class", "🧘", "events.classes"], ["trip", "🏜️", "events.trips"]];
+
   function initEvents() {
     var today = cairoDay();
     var week = eventOccurrences(today, 7);
     // Plus tard : seulement les événements uniques (les hebdomadaires sont déjà dans la semaine).
     var later = eventOccurrences(addDays(today, 7), 0).filter(function (o) { return !o.ev.repeat_weekly; });
-    var all = week.concat(later);
-    var hasNight = all.some(function (o) { return isNight(o.ev); }), hasDay = all.some(function (o) { return !isNight(o.ev); });
+    // Week-end : vendredi, samedi, dimanche des 7 prochains jours.
+    var WHEN = [["week", "events.whenWeek"], ["today", "events.today"], ["tomorrow", "events.tomorrow"], ["weekend", "events.whenWeekend"]];
+    function inWhen(o, when) {
+      if (when === "today") return o.date === today;
+      if (when === "tomorrow") return o.date === addDays(today, 1);
+      if (when === "weekend") { var d = weekdayOf(o.date); return d === 5 || d === 6 || d === 0; }
+      return true;
+    }
     var tabs = document.getElementById("event-tabs");
-    var current = "";
-    function keep(o) { return !current || (current === "night") === isNight(o.ev); }
+    var state = { group: "", when: "week" };
+    function chip(kind, value, icon, label, count, pressed) {
+      return '<button type="button" class="filter-chip" data-' + kind + '="' + value + '" aria-pressed="' + pressed + '">' +
+        (icon ? '<span class="chip-icon" aria-hidden="true">' + icon + "</span>" : "") + "<span>" + esc(label) + "</span>" +
+        (count != null ? '<span class="chip-count">' + count + "</span>" : "") + "</button>";
+    }
     function draw() {
-      tabs.hidden = !(hasNight && hasDay);
-      tabs.innerHTML = [["", "events.all"], ["night", "events.nights"], ["day", "events.classes"]].map(function (c) {
-        return '<button type="button" data-cat="' + c[0] + '" aria-pressed="' + (c[0] === current) + '">' + esc(t(c[1])) + "</button>";
+      var pool = week.filter(function (o) { return inWhen(o, state.when); }).concat(state.when === "week" ? later : []);
+      var groups = EVENT_GROUPS.map(function (g) {
+        var n = pool.filter(function (o) { return !g[0] || eventGroup(o.ev) === g[0]; }).length;
+        return (g[0] && !n && g[0] !== state.group) ? "" : chip("group", g[0], g[1], t(g[2]), n, g[0] === state.group);
       }).join("");
-      var w = week.filter(keep), l = later.filter(keep);
+      var whens = WHEN.map(function (w) { return chip("when", w[0], "", t(w[1]), null, w[0] === state.when); }).join("");
+      tabs.innerHTML = '<div class="filter-row filter-types" role="group">' + groups + "</div>" +
+        '<div class="filter-row filter-when" role="group"><span class="filter-label">📅</span>' + whens + "</div>";
+      function keep(o) { return (!state.group || eventGroup(o.ev) === state.group) && inWhen(o, state.when); }
+      var w = week.filter(keep), l = state.when === "week" ? later.filter(keep) : [];
       document.getElementById("events-list").innerHTML =
-        '<h2 class="event-section">' + esc(t("events.thisWeek")) + "</h2>" +
+        (state.when === "week" ? '<h2 class="event-section">' + esc(t("events.thisWeek")) + "</h2>" : "") +
         (w.length ? dayGroups(w, today) : '<p class="empty">' + esc(t(EVENTS.length ? "events.empty" : "events.emptyAll")) + "</p>") +
         (l.length ? '<h2 class="event-section">' + esc(t("events.later")) + "</h2>" + dayGroups(l, today) : "");
     }
     tabs.addEventListener("click", function (e) {
       var b = e.target.closest("button");
       if (!b) return;
-      current = b.dataset.cat;
+      if (b.dataset.group != null) state.group = b.dataset.group;
+      if (b.dataset.when) state.when = b.dataset.when;
       draw();
     });
     draw();
