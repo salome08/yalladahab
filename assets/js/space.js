@@ -7,7 +7,7 @@
   var DB = window.YD_DB;
   var t = YD.t, esc = YD.esc, loc = YD.loc;
   var MAX_PHOTOS = 30;
-  var EVENT_CATEGORIES = ["party", "music", "dance", "karaoke", "quiz", "yoga", "diving", "market", "workshop", "other"];
+  var EVENT_CATEGORIES = ["party", "music", "dance", "karaoke", "quiz", "yoga", "diving", "market", "workshop", "trip", "other"];
 
   // ---------- Outils ----------
 
