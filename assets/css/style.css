@@ -230,6 +230,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); widt
 input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; text-align: start; line-height: 1.3; }
 input[type="date"]::-webkit-date-and-time-value { text-align: start; margin: 0; }
 input[type="date"]::-webkit-datetime-edit { padding: 0; }
+/* Numéro WhatsApp : menu d'indicatif (Égypte +20 par défaut) + numéro sur la même ligne. */
+.phone-field > label { margin: 0; }
+.phone-row { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr); gap: 8px; }
+.phone-row select { padding-inline: 10px; }
 label.check { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); cursor: pointer; }
 label.check input { width: 18px; margin: 0; box-shadow: none; }
 
