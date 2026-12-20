@@ -13,6 +13,52 @@
 
   function root() { return document.getElementById("space"); }
 
+  // ---------- Numéro WhatsApp avec indicatif pays ----------
+  // Beaucoup d'hôtes oubliaient le « +20 » : on affiche un menu d'indicatifs (Égypte par défaut)
+  // à côté du numéro. Le numéro est enregistré en chiffres seulement (ex. 201012345678), comme avant.
+  var DIAL_CODES = [
+    ["EG", "20"], ["FR", "33"], ["GB", "44"], ["DE", "49"], ["IT", "39"], ["ES", "34"], ["NL", "31"], ["BE", "32"],
+    ["CH", "41"], ["AT", "43"], ["PL", "48"], ["CZ", "420"], ["RU", "7"], ["UA", "380"], ["TR", "90"], ["IL", "972"],
+    ["JO", "962"], ["SA", "966"], ["AE", "971"], ["SD", "249"], ["LB", "961"], ["MA", "212"], ["TN", "216"], ["DZ", "213"],
+    ["US", "1"], ["AU", "61"], ["IN", "91"], ["SE", "46"], ["NO", "47"], ["DK", "45"], ["FI", "358"], ["PT", "351"],
+    ["GR", "30"], ["IE", "353"], ["RO", "40"], ["HU", "36"], ["BR", "55"], ["ZA", "27"], ["CN", "86"], ["JP", "81"], ["KR", "82"]
+  ];
+  function flag(cc) { return String.fromCodePoint(127397 + cc.charCodeAt(0), 127397 + cc.charCodeAt(1)); }
+
+  // Sépare un numéro enregistré (« 201012345678 ») en indicatif + numéro local.
+  function splitPhone(digits) {
+    digits = String(digits || "").replace(/[^\d]/g, "");
+    if (!digits) return { code: "20", local: "" };
+    var best = null;
+    DIAL_CODES.forEach(function (d) {
+      if (digits.indexOf(d[1]) === 0 && digits.length - d[1].length >= 7 && (!best || d[1].length > best.length)) best = d[1];
+    });
+    return best ? { code: best, local: digits.slice(best.length) } : { code: "20", local: "+" + digits };
+  }
+
+  function phoneField(name, label, value, extraClass) {
+    var p = splitPhone(value);
+    var opts = DIAL_CODES.map(function (d) {
+      return '<option value="' + d[1] + '"' + (d[1] === p.code ? " selected" : "") + ">" + flag(d[0]) + " +" + d[1] + "</option>";
+    }).join("");
+    return '<div class="phone-field' + (extraClass ? " " + extraClass : "") + '"><label for="' + name + '-num">' + esc(label) + "</label>" +
+      '<div class="phone-row" dir="ltr"><select name="' + name + '_code" aria-label="' + esc(t("phone.code")) + '">' + opts + "</select>" +
+      '<input id="' + name + '-num" name="' + name + '" type="tel" inputmode="tel" autocomplete="tel-national" required placeholder="10 1234 5678" value="' + esc(p.local) + '"></div></div>';
+  }
+
+  // Numéro complet en chiffres. Si la personne a tapé « + » ou « 00 », on garde son numéro tel quel ;
+  // sinon on enlève le 0 du début et on ajoute l'indicatif choisi.
+  function readPhone(form, name) {
+    var raw = form.elements[name].value.trim();
+    var digits = raw.replace(/[^\d]/g, "");
+    if (!digits) return "";
+    if (raw.charAt(0) === "+") return digits;
+    if (digits.indexOf("00") === 0) return digits.slice(2);
+    var code = form.elements[name + "_code"].value;
+    if (digits.indexOf(code) === 0 && digits.length - code.length >= 8) return digits;
+    return code + digits.replace(/^0+/, "");
+  }
+
   function showError(err) {
     console.error(err);
     var box = document.getElementById("space-message");
@@ -264,7 +310,7 @@
         '<form class="form-card" id="profile-form">' +
           '<h2 class="full">' + esc(t("account.profile")) + '</h2><p class="full small muted">' + esc(t("account.profileHelp")) + "</p>" +
           "<label>" + esc(t("host.name")) + '<input name="name" required value="' + esc(profile.name || "") + '"></label>' +
-          "<label>" + esc(t("host.whatsapp")) + '<input name="whatsapp" type="tel" required placeholder="+20 10 1234 5678" value="' + esc(profile.whatsapp || "") + '"></label>' +
+          phoneField("whatsapp", t("host.whatsapp"), profile.whatsapp) +
           '<button class="btn full" type="submit">' + esc(t("account.save")) + "</button>" +
         "</form>" +
         '<div class="section-head space-section"><h2>' + esc(t("account.myListings")) + "</h2>" +
@@ -279,8 +325,8 @@
       pf.addEventListener("submit", function (e) {
         e.preventDefault();
         busy(pf, true);
-        // Le numéro est gardé sans espaces ni « + », au format attendu par WhatsApp.
-        var fields = { name: pf.elements.name.value.trim(), whatsapp: pf.elements.whatsapp.value.replace(/[^\d]/g, "") };
+        // Le numéro est gardé sans espaces ni « + », avec l'indicatif, au format attendu par WhatsApp.
+        var fields = { name: pf.elements.name.value.trim(), whatsapp: readPhone(pf, "whatsapp") };
         DB.saveProfile(user.id, fields).then(function (p) {
           profile = p;
           busy(pf, false);
@@ -370,7 +416,7 @@
           // Admin : le contact affiché peut être celui d'un autre hôte.
           (profile.is_admin ? '<div class="full host-box"><strong>' + esc(t("editor.hostTitle")) + '</strong><p class="small muted">' + esc(t("editor.hostHelp")) + "</p>" +
             '<div class="host-fields"><label>' + esc(t("editor.hostName")) + '<input name="host_name" required value="' + esc(host.name || "") + '"></label>' +
-            "<label>" + esc(t("editor.hostWhatsapp")) + '<input name="host_whatsapp" type="tel" required placeholder="+20 10 1234 5678" value="' + esc(host.whatsapp || "") + '"></label></div></div>' : "") +
+            phoneField("host_whatsapp", t("editor.hostWhatsapp"), host.whatsapp) + "</div></div>" : "") +
           // Texte de l'annonce en anglais seulement (compris par tous les voyageurs).
           '<label class="full">' + esc(t("editor.title")) + '<input name="title_en" dir="auto" required value="' + esc(l.title.en || "") + '" placeholder="' + esc(t("editor.titlePlaceholder")) + '"></label>' +
           '<label class="full">' + esc(t("editor.desc")) + '<textarea name="description_en" dir="auto" required>' + esc(l.description.en || "") + "</textarea></label>" +
@@ -577,7 +623,7 @@
         if (!text.title.en || !text.description.en) { showMessage(t("editor.needText"), true); return; }
         var hostContact = { name: profile.name, whatsapp: profile.whatsapp };
         if (profile.is_admin) {
-          hostContact = { name: form.elements.host_name.value.trim(), whatsapp: form.elements.host_whatsapp.value.replace(/[^\d]/g, "") };
+          hostContact = { name: form.elements.host_name.value.trim(), whatsapp: readPhone(form, "host_whatsapp") };
           if (!hostContact.name || !hostContact.whatsapp) { showMessage(t("editor.needHost"), true); return; }
         }
         if (!form.reportValidity()) return;
