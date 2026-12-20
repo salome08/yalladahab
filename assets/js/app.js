@@ -329,7 +329,7 @@
         '<div class="container footer-inner">' +
           "<div><strong>Yalla Dahab</strong><p>" + esc(t("footer.tagline")) + "</p>" + SOCIAL_LINKS + "</div>" +
           '<nav><a href="listings.html">' + esc(t("nav.listings")) + '</a><a href="events.html">' + esc(t("nav.events")) +
-          '</a><a href="host.html">' + esc(t("nav.host")) + '</a><a href="advertise.html">' + esc(t("nav.advertise")) + "</a></nav>" +
+          '</a><a href="host.html">' + esc(t("nav.host")) + '</a><a href="advertise.html">' + esc(t("nav.advertise")) + '</a><a href="contact.html">' + esc(t("nav.contact")) + "</a></nav>" +
           '<p class="demo-note">' + esc(t("footer.demo")) + "</p>" +
         "</div>";
     }
@@ -1296,9 +1296,23 @@
     });
   }
 
+  // Page Contact : question, problème ou suggestion envoyé à l'administratrice sur WhatsApp.
+  function initContact() {
+    var form = document.getElementById("contact-form");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = form.elements;
+      var kind = (form.querySelector('input[name="kind"]:checked') || {}).value || "question";
+      var lines = [t("contact.waIntro." + kind), ""];
+      if (f.name.value.trim()) lines.push("• " + t("contact.waName") + " : " + f.name.value.trim(), "");
+      lines.push(f.message.value.trim());
+      window.open(waLink(CONFIG.adminWhatsapp, lines.join("\n")), "_blank", "noopener");
+    });
+  }
+
   var viewedListing = null; // annonce affichée par initListing (pour les statistiques)
 
-  var PAGES = { home: initHome, listings: initListings, listing: initListing, events: initEvents, host: initHost, advertise: initAdvertise, guide: function () {} };
+  var PAGES = { home: initHome, listings: initListings, listing: initListing, events: initEvents, host: initHost, advertise: initAdvertise, contact: initContact, guide: function () {} };
   // Pages qui n'affichent pas le catalogue public (espace hôtes, admin) : pas besoin de le charger.
   var PRIVATE_PAGES = { login: true, account: true, admin: true };
 

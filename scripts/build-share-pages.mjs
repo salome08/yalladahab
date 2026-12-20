@@ -164,7 +164,7 @@ function writeHomeCards(listings, slugOf) {
 // Plan du site pour Google (sitemap.xml) : les pages publiques + une adresse par annonce en ligne.
 function writeSitemap(listings, slugOf, guides = []) {
   const day = (d) => (d ? String(d).slice(0, 10) : "");
-  const pages = ["", "listings.html", "events.html", "host.html", "advertise.html"].map((p) => ({ loc: `${SITE}/${p}` }));
+  const pages = ["", "listings.html", "events.html", "host.html", "advertise.html", "contact.html"].map((p) => ({ loc: `${SITE}/${p}` }));
   for (const g of guides) pages.push({ loc: `${SITE}/${g}` });
   for (const l of listings) pages.push({ loc: `${SITE}/${OUT}/${slugOf[l.id]}`, lastmod: day(l.updated_at || l.created_at) });
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
