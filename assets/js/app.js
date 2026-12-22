@@ -776,10 +776,11 @@
   function homePicks() {
     var rand = seededRandom("yalladahab-" + cairoDay());
     var hasPhoto = function (l) { return (l.photos || []).filter(Boolean).length > 0; };
-    var picks = dailyShuffle(LISTINGS.filter(function (l) { return l.featured; }), rand).slice(0, HOME_PICKS);
-    var others = dailyShuffle(LISTINGS.filter(function (l) { return !l.featured && hasPhoto(l); }), rand);
-    picks = picks.concat(others.slice(0, Math.max(0, HOME_PICKS - picks.length)));
-    return dailyShuffle(picks, rand);
+    // Seulement les logements avec un prix ; les mis en avant d'abord, puis les autres.
+    var priced = LISTINGS.filter(function (l) { return nightFrom(l); });
+    var picks = dailyShuffle(priced.filter(function (l) { return l.featured; }), rand).slice(0, HOME_PICKS);
+    var others = dailyShuffle(priced.filter(function (l) { return !l.featured && hasPhoto(l); }), rand);
+    return picks.concat(others.slice(0, Math.max(0, HOME_PICKS - picks.length)));
   }
   // Flèches sur ordinateur, glisser du doigt sur téléphone, sens inversé en arabe.
   function initHomeCarousel(row) {
