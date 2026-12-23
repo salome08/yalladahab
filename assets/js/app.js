@@ -350,6 +350,9 @@
 
   // Site d'où vient le visiteur : « facebook.com », « google.com »… vide s'il vient du site lui-même.
   function referrerSource() {
+    // ?from=sticker (QR codes imprimés, affiches...) passe avant le référent
+    var from = (new URLSearchParams(window.location.search).get("from") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    if (from) return ("qr-" + from).slice(0, 100);
     try {
       var host = new URL(document.referrer).hostname.toLowerCase().replace(/^(www|m|l|lm|mobile)\./, "");
       return host === window.location.hostname.replace(/^www\./, "") ? "" : host.slice(0, 100);
