@@ -335,11 +335,135 @@
         '<div class="container footer-inner">' +
           "<div><strong>Yalla Dahab</strong><p>" + esc(t("footer.tagline")) + "</p>" + SOCIAL_LINKS + "</div>" +
           '<nav><a href="listings.html">' + esc(t("nav.listings")) + '</a><a href="events.html">' + esc(t("nav.events")) +
-          '</a><a href="host.html">' + esc(t("nav.host")) + '</a><a href="advertise.html">' + esc(t("nav.advertise")) + '</a><a href="contact.html">' + esc(t("nav.contact")) + "</a></nav>" +
+          '</a><a href="host.html">' + esc(t("nav.host")) + '</a><a href="advertise.html">' + esc(t("nav.advertise")) + '</a><a href="contact.html">' + esc(t("nav.contact")) + "</a>" +
+          (installOffered() ? '<button type="button" class="footer-install" data-install>' + ICON_PHONE + esc(t("install.button")) + "</button>" : "") + "</nav>" +
           '<p class="demo-note">' + esc(t("footer.demo")) + "</p>" +
         "</div>";
     }
   }
+
+
+  // ---------- Installer l'app (icône sur l'écran d'accueil du téléphone) ----------
+  // Android (Chrome…) : le navigateur propose l'installation en un clic (« beforeinstallprompt »),
+  // sinon on montre où trouver « Installer l'application » dans son menu.
+  // iPhone : Apple ne laisse pas un site s'installer seul, on montre les étapes Partager → Sur l'écran d'accueil.
+  // Dans Instagram, Facebook… on propose d'abord d'ouvrir le site dans le vrai navigateur.
+  // Rien n'est montré sur ordinateur, ni quand le site est déjà ouvert comme app.
+  var UA = navigator.userAgent || "";
+  var IS_IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  var IS_ANDROID = /Android/.test(UA);
+  var IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Snapchat|TikTok|musical_ly|Line\/|LinkedInApp|Twitter/i.test(UA);
+  var installPrompt = null; // proposition d'installation gardée par Chrome Android
+  var ICON_PHONE = '<svg class="install-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v7m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_IOS_SHARE = '<svg class="step-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_IOS_ADD = '<svg class="step-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  var ICON_DOTS = '<svg class="step-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>';
+  var ICON_DOTS_H = '<svg class="step-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>';
+
+  function isStandalone() {
+    return window.navigator.standalone === true ||
+      (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches || window.matchMedia("(display-mode: minimal-ui)").matches));
+  }
+  function isPhone() {
+    if (IS_IOS || IS_ANDROID) return true;
+    return Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820);
+  }
+  function installOffered() { return isPhone() && !isStandalone() && storageGet("yd-installed") !== "1"; }
+  function hideInstallButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-install], .install-card"), function (el) {
+      (el.closest(".install-card") || el).remove();
+    });
+  }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installPrompt = e; });
+  window.addEventListener("appinstalled", function () {
+    installPrompt = null;
+    storageSet("yd-installed", "1");
+    closeInstallSheet();
+    hideInstallButtons();
+    showToast(t("install.done"));
+  });
+
+  // Carte « Yalla Dahab sur votre téléphone » (Mon espace). Vide si rien à proposer.
+  function installCardHtml() {
+    if (!installOffered()) return "";
+    return '<div class="install-card"><div class="install-card-ico">' + ICON_PHONE + "</div><div><h2>" + esc(t("install.cardTitle")) + "</h2>" +
+      '<p class="muted">' + esc(t("install.cardText")) + "</p></div>" +
+      '<button type="button" class="btn" data-install>' + esc(t("install.button")) + "</button></div>";
+  }
+
+  function stepsHtml(steps) {
+    return '<ol class="install-steps">' + steps.map(function (s) { return "<li><span>" + s + "</span></li>"; }).join("") + "</ol>";
+  }
+  // Texte traduit avec {icon} remplacé par un pictogramme (le reste est échappé).
+  function stepWith(key, icon) {
+    return esc(t(key)).replace("{icon}", icon || "");
+  }
+  function installSheetBody() {
+    if (IN_APP) {
+      var html = '<p class="muted">' + esc(t("install.inAppText")) + "</p>" +
+        stepsHtml([stepWith(IS_IOS ? "install.inAppStepIos" : "install.inAppStepAndroid", IS_IOS ? ICON_DOTS_H : ICON_DOTS), esc(t("install.inAppStep2"))]);
+      html += '<div class="install-actions">';
+      if (IS_ANDROID) {
+        var u = new URL(window.location.href);
+        html += '<a class="btn" href="intent://' + esc(u.host + u.pathname + u.search) + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + esc(encodeURIComponent(u.href)) + ';end">' + esc(t("install.openChrome")) + "</a>";
+      }
+      html += '<button type="button" class="btn btn-ghost" data-install-copy>' + esc(t("install.copy")) + "</button></div>";
+      return html;
+    }
+    if (IS_IOS) {
+      return stepsHtml([stepWith("install.iosStep1", ICON_IOS_SHARE), stepWith("install.iosStep2", ICON_IOS_ADD), esc(t("install.iosStep3"))]);
+    }
+    return stepsHtml([stepWith("install.androidStep1", ICON_DOTS), esc(t("install.androidStep2")), esc(t("install.androidStep3"))]);
+  }
+  function openInstallSheet(opener) {
+    closeInstallSheet();
+    var box = document.createElement("div");
+    box.className = "share-sheet install-sheet";
+    box.innerHTML = '<div class="share-panel" role="dialog" aria-modal="true" aria-labelledby="install-sheet-title">' +
+      '<button type="button" class="share-close" aria-label="' + esc(t("lightbox.close")) + '">×</button>' +
+      '<div class="install-head"><img src="/assets/img/icon-192.png?v=20261223" alt="" width="52" height="52"><h2 id="install-sheet-title">' + esc(t("install.title")) + "</h2></div>" +
+      installSheetBody() + "</div>";
+    box._opener = opener;
+    document.body.appendChild(box);
+    document.body.classList.add("sheet-open");
+    box.addEventListener("click", function (e) {
+      if (e.target === box || e.target.closest(".share-close")) { closeInstallSheet(); return; }
+      if (e.target.closest("[data-install-copy]")) {
+        var url = window.location.href;
+        copyText(url).then(function () { showToast(t("listing.copied")); }, function () { window.prompt("", url); });
+      }
+    });
+    requestAnimationFrame(function () { box.classList.add("on"); box.querySelector(".share-close").focus(); });
+  }
+  function closeInstallSheet() {
+    var box = document.querySelector(".install-sheet");
+    if (!box) return;
+    box.remove();
+    document.body.classList.remove("sheet-open");
+    if (box._opener && box._opener.focus) box._opener.focus();
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeInstallSheet(); });
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest("[data-install]");
+    if (!btn) return;
+    e.preventDefault();
+    if (installPrompt && !IN_APP) {
+      var p = installPrompt;
+      installPrompt = null; // une proposition ne sert qu'une fois
+      p.prompt();
+      if (p.userChoice) p.userChoice.then(function (c) { if (c && c.outcome === "accepted") { storageSet("yd-installed", "1"); hideInstallButtons(); } });
+      return;
+    }
+    openInstallSheet(btn);
+  });
+  // Dans l'app installée, les pages du site s'ouvrent dans l'app (pas dans un nouvel onglet du navigateur).
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || !isStandalone()) return;
+    var a = e.target.closest && e.target.closest('a[target="_blank"]');
+    if (!a || a.origin !== window.location.origin) return;
+    e.preventDefault();
+    window.location.href = a.href;
+  });
 
   // ---------- Statistiques de visites (supabase/stats.sql) ----------
   // Anonyme : pas de cookie, le navigateur garde seulement la date du jour (« yd-seen »)
@@ -353,6 +477,8 @@
     // ?from=sticker (QR codes imprimés, affiches...) passe avant le référent
     var from = (new URLSearchParams(window.location.search).get("from") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
     if (from) return ("qr-" + from).slice(0, 100);
+    // Ouvert depuis l'icône sur l'écran d'accueil (app installée)
+    if (isStandalone() && !document.referrer) return "app";
     try {
       var host = new URL(document.referrer).hostname.toLowerCase().replace(/^(www|m|l|lm|mobile)\./, "");
       return host === window.location.hostname.replace(/^www\./, "") ? "" : host.slice(0, 100);
@@ -1343,6 +1469,7 @@
     formatDate: formatDate, photoStrip: photoStrip, refreshStrips: refreshStrips, openLightbox: openLightbox, bedsText: bedsText, priceHtml: priceHtml, guestPricesHtml: guestPricesHtml, optionList: optionList, applyStaticTexts: applyStaticTexts,
     AREAS: AREAS, TYPES: TYPES, AMENITIES: AMENITIES, AMENITY_GROUPS: AMENITY_GROUPS,
     AREA_POINTS: AREA_POINTS, DAHAB_CENTER: DAHAB_CENTER, areaFromPoint: areaFromPoint, hasPoint: hasPoint, stayPath: stayPath, googleMapsUrl: googleMapsUrl,
+    installCardHtml: installCardHtml,
     setNoStats: function (off) { storageSet("yd-no-stats", off ? "1" : "0"); },
     registerPage: function (name, init) { PAGES[name] = init; PRIVATE_PAGES[name] = true; }
   };

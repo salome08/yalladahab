@@ -695,6 +695,39 @@ body.sheet-open { overflow: hidden; }
 .demo-note { grid-column: 1 / -1; font-size: .8rem; opacity: .7; border-top: 1px solid rgba(255, 255, 255, .1); padding-top: 16px; }
 @media (max-width: 600px) { .footer-inner { grid-template-columns: 1fr; } }
 
+/* Installer l'app (téléphone) */
+.footer-install {
+  display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit;
+  font-weight: 600; color: #8eeaff; cursor: pointer;
+}
+.install-ico { flex: none; }
+.install-card {
+  display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: center; margin-bottom: 22px;
+  background: var(--surface); border: 1.5px solid var(--accent); border-radius: 18px; padding: 16px 18px;
+}
+.install-card h2 { margin: 0; font-size: 1.05rem; }
+.install-card p { margin: 3px 0 0; font-size: .92rem; }
+.install-card .btn { grid-column: 1 / -1; justify-self: stretch; }
+.install-card-ico {
+  width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+  background: var(--accent); color: var(--on-accent);
+}
+.install-card-ico .install-ico { width: 24px; height: 24px; }
+@media (min-width: 561px) { .install-card { grid-template-columns: auto 1fr auto; } .install-card .btn { grid-column: auto; } }
+.install-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.install-head img { border-radius: 12px; flex: none; }
+.install-head h2 { margin: 0; }
+.install-sheet .share-panel > p { margin: 0 0 12px; }
+.install-steps { margin: 0; padding: 0; list-style: none; counter-reset: st; display: grid; gap: 12px; }
+.install-steps li { counter-increment: st; display: flex; gap: 12px; align-items: flex-start; line-height: 1.45; }
+.install-steps li::before {
+  content: counter(st); flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface-2); font-weight: 800; font-size: .9rem;
+}
+.step-ico { display: inline-block; width: 20px; height: 20px; vertical-align: -4px; color: var(--accent); margin-inline: 2px; }
+.install-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.install-actions .btn { flex: 1 1 160px; justify-content: center; text-align: center; }
+
 /* Espace hôtes et admin */
 .db-only { display: none; }
 body.db-on .db-only { display: block; }

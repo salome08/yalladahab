@@ -307,6 +307,7 @@
             (profile.is_admin ? '<a class="btn btn-ghost" href="admin.html">' + esc(t("account.admin")) + "</a>" : "") +
             '<button type="button" class="btn btn-ghost" id="logout">' + esc(t("account.logout")) + "</button>" +
           "</div></div>" +
+        YD.installCardHtml() +
         '<form class="form-card" id="profile-form">' +
           '<h2 class="full">' + esc(t("account.profile")) + '</h2><p class="full small muted">' + esc(t("account.profileHelp")) + "</p>" +
           "<label>" + esc(t("host.name")) + '<input name="name" required value="' + esc(profile.name || "") + '"></label>' +

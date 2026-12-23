@@ -2,9 +2,10 @@
   "name": "Yalla Dahab",
   "short_name": "Yalla Dahab",
   "description": "Stays in Dahab: apartments, studios and villas, contact the host on WhatsApp.",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#0c2536",
   "theme_color": "#0c2536",
   "icons": [
