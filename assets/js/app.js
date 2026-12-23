@@ -65,6 +65,12 @@
     return "stay/" + encodeURIComponent(SLUGS[l.id] || l.id);
   }
 
+  // Lien Google Maps : le point approximatif, sinon le quartier.
+  function googleMapsUrl(l) {
+    if (hasPoint(l)) return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(l.lat + "," + l.lng);
+    return "https://maps.google.com/?q=" + encodeURIComponent((l.area === "near-dahab" || l.area === "other-dahab" ? "" : t("area." + l.area) + ", ") + "Dahab, Egypt");
+  }
+
   function hasPoint(l) {
     return Boolean(l && l.showLocation && l.lat != null && l.lng != null);
   }
@@ -984,12 +990,17 @@
           '<p class="muted">' + esc(t("listing.host", { name: l.host.name })) + "</p>" +
           '<p class="lead">' + listingTextHtml(l.description) + "</p>" +
           (l.wifiMbps ? '<p class="wifi-pill">📶 ' + esc(t("listing.wifiTested", { n: l.wifiMbps })) + "</p>" : "") +
+          // Petite carte (assets/js/stay-map.js) : la localisation approximative si l'hôte l'a choisie, sinon le quartier.
+          '<section class="stay-map-section">' +
+            "<h2>" + esc(t("listing.location")) + "</h2>" +
+            '<div class="stay-map" id="stay-map" role="button" tabindex="0" aria-label="' + esc(t("listing.mapEnlarge")) + '"></div>' +
+            '<p class="small muted stay-map-note">' + (hasPoint(l)
+              ? esc(t("listing.mapPointNote"))
+              : "<strong>" + esc(t("listing.mapArea", { area: t("area." + l.area) })) + "</strong> · " + esc(t("listing.mapAreaNote"))) +
+            ' <a href="' + esc(googleMapsUrl(l)) + '" target="_blank" rel="noopener">' + esc(t("listing.mapGoogle")) + "</a></p>" +
+          "</section>" +
           "<h2>" + esc(t("listing.amenities")) + "</h2>" +
           amenitiesHtml(l.amenities) +
-          // Carte : la localisation approximative si l'hôte l'a choisie, sinon le quartier.
-          (hasPoint(l)
-            ? '<p><a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.lat + "," + l.lng) + '" target="_blank" rel="noopener">📍 ' + esc(t("listing.mapPoint")) + '</a><br><span class="small muted">' + esc(t("listing.mapPointNote")) + "</span></p>"
-            : '<p><a href="https://maps.google.com/?q=' + encodeURIComponent((l.area === "near-dahab" || l.area === "other-dahab" ? "" : t("area." + l.area) + ", ") + "Dahab, Egypt") + '" target="_blank" rel="noopener">📍 ' + esc(t("listing.map")) + "</a></p>") +
           '<div id="availability"></div>' +
         "</div>" +
         '<aside class="contact-box">' +
@@ -1048,6 +1059,7 @@
     }
 
     refreshStrips(root);
+    document.dispatchEvent(new CustomEvent("yd:listing", { detail: { listing: l } }));
   }
 
   // Carrousel de petites photos : une rangée qui défile (doigt, molette, flèches),
@@ -1320,7 +1332,7 @@
     t: t, loc: loc, locHtml: locHtml, listingText: listingText, listingTextHtml: listingTextHtml, esc: esc, money: money, lang: function () { return lang; },
     formatDate: formatDate, photoStrip: photoStrip, refreshStrips: refreshStrips, openLightbox: openLightbox, bedsText: bedsText, priceHtml: priceHtml, guestPricesHtml: guestPricesHtml, optionList: optionList, applyStaticTexts: applyStaticTexts,
     AREAS: AREAS, TYPES: TYPES, AMENITIES: AMENITIES, AMENITY_GROUPS: AMENITY_GROUPS,
-    AREA_POINTS: AREA_POINTS, DAHAB_CENTER: DAHAB_CENTER, areaFromPoint: areaFromPoint, hasPoint: hasPoint, stayPath: stayPath,
+    AREA_POINTS: AREA_POINTS, DAHAB_CENTER: DAHAB_CENTER, areaFromPoint: areaFromPoint, hasPoint: hasPoint, stayPath: stayPath, googleMapsUrl: googleMapsUrl,
     setNoStats: function (off) { storageSet("yd-no-stats", off ? "1" : "0"); },
     registerPage: function (name, init) { PAGES[name] = init; PRIVATE_PAGES[name] = true; }
   };
