@@ -894,8 +894,14 @@
         return true;
       }
       var results = LISTINGS.filter(function (l) { return matches(l); });
-      // Les logements les plus récents en premier (date d'ajout sur le site).
-      results.sort(function (a, b) { return String(b.createdAt || "").localeCompare(String(a.createdAt || "")); });
+      // D'abord les logements qui ont un prix (nuit, semaine, mois ou par voyageurs),
+      // puis ceux sans prix ; dans chaque groupe, les plus récents en premier.
+      function hasAnyPrice(l) { return !!(nightFrom(l) || l.pricePerWeek || l.pricePerMonth); }
+      results.sort(function (a, b) {
+        var pa = hasAnyPrice(a) ? 0 : 1, pb = hasAnyPrice(b) ? 0 : 1;
+        if (pa !== pb) return pa - pb;
+        return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+      });
       document.getElementById("results-count").textContent = t("listings.count", { n: results.length });
       document.getElementById("results").innerHTML = results.length
         ? results.map(listingCard).join("")
