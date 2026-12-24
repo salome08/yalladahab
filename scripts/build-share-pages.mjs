@@ -39,15 +39,16 @@ const safeId = (id) => /^[a-z0-9_-]+$/i.test(id);
 function nightPrice(l) {
   const table = l.price_by_guests && typeof l.price_by_guests === "object" ? Object.values(l.price_by_guests).map(Number).filter((n) => n > 0) : [];
   const night = table.length ? Math.min(...table, ...(l.price_night ? [l.price_night] : [])) : l.price_night;
-  return { night, from: table.length > 0 };
+  // « from » aussi quand l'hôte a coché « Le prix change selon la saison ».
+  return { night, from: table.length > 0 || Boolean(l.price_seasonal) };
 }
 
 // Prix affiché sur l'image : la nuit, sinon la semaine, sinon le mois.
 function imagePrice(l) {
   const { night, from } = nightPrice(l);
   if (night) return { amount: money(night, l.currency), unit: "/ night", from: from ? "from" : "" };
-  if (l.price_week) return { amount: money(l.price_week, l.currency), unit: "/ week", from: "" };
-  if (l.price_month) return { amount: money(l.price_month, l.currency), unit: "/ month", from: "" };
+  if (l.price_week) return { amount: money(l.price_week, l.currency), unit: "/ week", from: l.price_seasonal ? "from" : "" };
+  if (l.price_month) return { amount: money(l.price_month, l.currency), unit: "/ month", from: l.price_seasonal ? "from" : "" };
   return null;
 }
 
