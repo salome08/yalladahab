@@ -960,3 +960,8 @@ body.no-scroll { overflow: hidden; }
   .stay-map-big { padding: 0; }
   .stay-map-big-inner { width: 100%; height: 100%; border-radius: 0; }
 }
+
+/* « Le prix change selon la saison » : phrase sous le prix, case dans le formulaire. */
+.price-seasonal-note { margin: 6px 0 12px; }
+.field-group label.price-seasonal { margin-top: 12px; }
+.field-group label.price-seasonal + p { margin: 4px 0 0; }
