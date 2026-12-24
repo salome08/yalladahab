@@ -207,10 +207,16 @@
       return "<li><span>" + esc(guestsLabel(g)) + "</span><span>" + money(g.price, l.currency) + "</span></li>";
     }).join("") + "</ul></div>";
   }
+  // « à partir de » : prix selon le nombre de personnes, ou prix qui change selon la saison.
+  function priceIsFrom(l) { return Boolean(l.priceSeasonal || guestPrices(l)); }
+  // Phrase sous le prix (page du logement, admin) quand le prix change selon la saison.
+  function seasonalNoteHtml(l) {
+    return l.priceSeasonal ? '<p class="small muted price-seasonal-note">' + esc(t("price.seasonalNote")) + "</p>" : "";
+  }
   function priceHtml(l) {
     var night = nightFrom(l);
     if (!night) return "<strong>" + esc(t("card.onRequest")) + "</strong>";
-    return (guestPrices(l) ? esc(t("price.from")) + " " : "") +
+    return (priceIsFrom(l) ? esc(t("price.from")) + " " : "") +
       "<strong>" + money(night, l.currency) + "</strong> / " + esc(t("card.night")) +
       (l.pricePerWeek ? ' <span class="muted">· ' + money(l.pricePerWeek, l.currency) + " / " + esc(t("card.week")) + "</span>" : "") +
       (l.pricePerMonth ? ' <span class="muted">· ' + money(l.pricePerMonth, l.currency) + " / " + esc(t("card.month")) + "</span>" : "");
@@ -1141,6 +1147,7 @@
         "</div>" +
         '<aside class="contact-box">' +
           '<p class="price">' + priceHtml(l) + "</p>" +
+          seasonalNoteHtml(l) +
           guestPricesHtml(l) +
           '<div class="date-row">' +
             "<label>" + esc(t("listing.from")) + '<input type="date" id="date-from"></label>' +
@@ -1466,7 +1473,7 @@
 
   window.YD = {
     t: t, loc: loc, locHtml: locHtml, listingText: listingText, listingTextHtml: listingTextHtml, esc: esc, money: money, lang: function () { return lang; },
-    formatDate: formatDate, photoStrip: photoStrip, refreshStrips: refreshStrips, openLightbox: openLightbox, bedsText: bedsText, priceHtml: priceHtml, guestPricesHtml: guestPricesHtml, optionList: optionList, applyStaticTexts: applyStaticTexts,
+    formatDate: formatDate, photoStrip: photoStrip, refreshStrips: refreshStrips, openLightbox: openLightbox, bedsText: bedsText, priceHtml: priceHtml, seasonalNoteHtml: seasonalNoteHtml, guestPricesHtml: guestPricesHtml, optionList: optionList, applyStaticTexts: applyStaticTexts,
     AREAS: AREAS, TYPES: TYPES, AMENITIES: AMENITIES, AMENITY_GROUPS: AMENITY_GROUPS,
     AREA_POINTS: AREA_POINTS, DAHAB_CENTER: DAHAB_CENTER, areaFromPoint: areaFromPoint, hasPoint: hasPoint, stayPath: stayPath, googleMapsUrl: googleMapsUrl,
     installCardHtml: installCardHtml,

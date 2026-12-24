@@ -438,7 +438,11 @@
           "<label>" + esc(t("host.priceNight")).replace("(EGP)", "") + '<input name="priceNight" type="number" min="0" value="' + esc(l.pricePerNight == null ? "" : l.pricePerNight) + '"></label>' +
           "<label>" + esc(t("host.priceWeek")).replace("EGP, ", "") + '<input name="priceWeek" type="number" min="0" value="' + esc(l.pricePerWeek == null ? "" : l.pricePerWeek) + '"></label>' +
           "<label>" + esc(t("host.priceMonth")).replace("EGP, ", "") + '<input name="priceMonth" type="number" min="0" value="' + esc(l.pricePerMonth == null ? "" : l.pricePerMonth) + '"></label>' +
-          "</div></fieldset>" +
+          "</div>" +
+          // Prix qui change selon la saison : « à partir de » + phrase pour écrire à l'hôte.
+          '<label class="check price-seasonal"><input type="checkbox" name="price_seasonal"' + (l.priceSeasonal ? " checked" : "") + "> " + esc(t("editor.priceSeasonal")) + "</label>" +
+          '<p class="small muted">' + esc(t("editor.priceSeasonalHelp")) + "</p>" +
+          "</fieldset>" +
           // Prix selon le nombre de personnes : facultatif, replié par défaut.
           '<details class="full lang-extra" id="guest-prices"' + (l.pricesByGuests ? " open" : "") + "><summary>" + esc(t("editor.pricesByGuests")) + "</summary>" +
             '<div class="lang-extra-body"><p class="small muted">' + esc(t("editor.pricesByGuestsHelp")) + '</p><div class="guest-price-grid" id="guest-price-grid"></div></div></details>' +
@@ -638,6 +642,7 @@
           currency: f.currency.value,
           pricePerNight: numberOrNull(f.priceNight.value), pricePerWeek: numberOrNull(f.priceWeek.value), pricePerMonth: numberOrNull(f.priceMonth.value),
           pricesByGuests: collectGuestPrices(Number(f.guests.value), numberOrNull(f.priceNight.value)),
+          priceSeasonal: Boolean(f.price_seasonal && f.price_seasonal.checked),
           wifiMbps: numberOrNull(f.wifi.value),
           amenities: Array.prototype.map.call(form.querySelectorAll('[name="amenities"]:checked'), function (c) { return c.value; }),
           photos: photos, hue: l.hue,
@@ -753,7 +758,7 @@
           "<h3>" + YD.listingTextHtml(l.title) + "</h3>" +
           (l.createdAt ? '<p class="small muted review-meta">' + esc(t("admin.submittedOn", { date: YD.formatDate(l.createdAt.slice(0, 10), { day: "numeric", month: "long", year: "numeric" }) })) + "</p>" : "") +
           "<p>" + YD.listingTextHtml(l.description) + "</p>" +
-          '<p class="price">' + YD.priceHtml(l) + "</p>" + YD.guestPricesHtml(l) +
+          '<p class="price">' + YD.priceHtml(l) + "</p>" + YD.seasonalNoteHtml(l) + YD.guestPricesHtml(l) +
           (l.photos.length ? YD.photoStrip(l.photos, 0, "thumbs") : "") +
           '<p class="small">' + esc(t("listing.host", { name: l.host.name })) + ' · <a href="https://wa.me/' + esc(l.host.whatsapp) + '" target="_blank" rel="noopener">WhatsApp</a></p>' +
           '<div class="form-actions"><a class="btn btn-ghost" href="account.html?edit=' + encodeURIComponent(l.id) + '">' + esc(t("account.edit")) + "</a>" +

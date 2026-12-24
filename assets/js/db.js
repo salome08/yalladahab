@@ -44,7 +44,7 @@
       title: r.title || {}, description: r.description || {},
       area: r.area, type: r.type, guests: r.guests, bedrooms: r.bedrooms, beds: r.beds,
       pricePerNight: r.price_night, pricePerWeek: r.price_week, pricePerMonth: r.price_month, currency: r.currency,
-      pricesByGuests: r.price_by_guests || null,
+      pricesByGuests: r.price_by_guests || null, priceSeasonal: Boolean(r.price_seasonal),
       wifiMbps: r.wifi_mbps, amenities: r.amenities || [], photos: r.photos || [],
       hue: r.hue, verified: r.verified, featured: r.featured,
       lat: r.lat == null ? null : r.lat, lng: r.lng == null ? null : r.lng, showLocation: Boolean(r.show_location),
@@ -58,7 +58,7 @@
       title: l.title, description: l.description, area: l.area, type: l.type,
       guests: l.guests, bedrooms: l.bedrooms, beds: l.beds,
       price_night: l.pricePerNight, price_week: l.pricePerWeek, price_month: l.pricePerMonth, currency: l.currency || "EGP",
-      price_by_guests: l.pricesByGuests || null,
+      price_by_guests: l.pricesByGuests || null, price_seasonal: Boolean(l.priceSeasonal),
       wifi_mbps: l.wifiMbps, amenities: l.amenities || [], photos: l.photos || [],
       hue: l.hue, host_name: l.host.name, host_whatsapp: l.host.whatsapp
     };
