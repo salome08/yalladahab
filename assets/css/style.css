@@ -348,8 +348,6 @@ a.card:hover .photo img { transform: scale(1.04); }
 @media (hover: none), (max-width: 560px) { .carousel-nav { display: none; } }
 
 .badge { display: inline-block; font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink); vertical-align: middle; }
-.badge-verified { background: var(--success-soft); color: var(--success); }
-.listing-card .badge-verified { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
 .badge-featured { background: var(--accent-soft); color: var(--accent-strong); }
 
 /* Bannières pub */

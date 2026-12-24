@@ -767,7 +767,6 @@
       cardPhotos(l) +
       shareIconButton(l) +
       favButton(l) +
-      (l.verified ? '<span class="badge badge-verified">✓ ' + esc(t("card.verified")) + "</span>" : "") +
       '<div class="card-body">' +
         '<p class="card-meta">' + esc(t("area." + l.area)) + " · " + l.guests + " " + esc(t("card.guests")) + bedsText(l) +
           (l.wifiMbps ? " · " + l.wifiMbps + " " + esc(t("card.mbps")) : "") + "</p>" +
@@ -986,7 +985,6 @@
       return '<label class="chip"><input type="checkbox" name="' + f.key + '"' + (params.get(f.key) === "1" ? " checked" : "") +
         "><span>" + esc(t("filter." + f.key)) + "</span></label>";
     }).join("");
-    form.elements.verified.checked = params.get("verified") === "1";
     form.elements.priced.checked = params.get("priced") === "1";
     form.elements.monthprice.checked = params.get("monthprice") === "1";
     form.elements.fav.checked = params.get("fav") === "1";
@@ -1004,7 +1002,6 @@
       }
       var max = Number(form.elements.max.value) || 0;
       var features = FEATURE_FILTERS.filter(function (f) { return form.elements[f.key].checked; });
-      var verified = form.elements.verified.checked;
       var minBedrooms = Number(form.elements.bedrooms.value) || 0;
       var minBeds = Number(form.elements.beds.value) || 0;
       var priced = form.elements.priced.checked;
@@ -1020,7 +1017,6 @@
         if (monthly && !l.pricePerMonth && !onRequest) return false;
         if (max && !onRequest && price > max) return false;
         if (!features.every(function (f) { return f.test(l); })) return false;
-        if (verified && !l.verified) return false;
         if (minBedrooms && !((l.bedrooms || 0) >= minBedrooms)) return false;
         if (minBeds && !((l.beds || 0) >= minBeds)) return false;
         if (priced && onRequest) return false;
@@ -1052,7 +1048,6 @@
       if (minBeds) q.set("beds", minBeds);
       if (priced) q.set("priced", "1");
       if (monthPrice) q.set("monthprice", "1");
-      if (verified) q.set("verified", "1");
       var qs = q.toString();
       window.history.replaceState(null, "", qs ? "?" + qs : window.location.pathname);
       try { window.sessionStorage.setItem("yd-search", qs); } catch (e) {}
@@ -1128,7 +1123,7 @@
         "<div>" +
           '<p class="card-meta">' + esc(t("area." + l.area)) + " · " + esc(t("type." + l.type)) + " · " + l.guests + " " + esc(t("card.guests")) +
             (l.bedrooms > 0 ? " · " + l.bedrooms + " " + esc(t(l.bedrooms === 1 ? "card.bedroom" : "card.bedrooms")) : "") + bedsText(l) + "</p>" +
-          "<h1>" + bidi(title) + (l.verified ? ' <span class="badge badge-verified">✓ ' + esc(t("card.verified")) + "</span>" : "") + "</h1>" +
+          "<h1>" + bidi(title) + "</h1>" +
           '<p class="muted">' + esc(t("listing.host", { name: l.host.name })) + "</p>" +
           '<p class="lead">' + listingTextHtml(l.description) + "</p>" +
           (l.wifiMbps ? '<p class="wifi-pill">📶 ' + esc(t("listing.wifiTested", { n: l.wifiMbps })) + "</p>" : "") +
