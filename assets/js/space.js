@@ -721,11 +721,9 @@
     }).catch(showError);
 
     function pending() { return state.listings.filter(function (l) { return l.status === "pending"; }); }
-    // Annonces en ligne pas encore visitées : il reste à passer les voir pour le badge « vérifié ».
-    function toVisit() { return state.listings.filter(function (l) { return l.status === "published" && !l.verified; }); }
 
     function draw() {
-      var tabs = [["pending", "admin.tabPending", pending().length], ["visit", "admin.tabToVisit", toVisit().length], ["listings", "admin.tabListings"], ["events", "admin.tabEvents"], ["ads", "admin.tabAds"], ["stats", "stats.tab"]];
+      var tabs = [["pending", "admin.tabPending", pending().length], ["listings", "admin.tabListings"], ["events", "admin.tabEvents"], ["ads", "admin.tabAds"], ["stats", "stats.tab"]];
       root().innerHTML =
         '<div class="space-head"><h1>' + esc(t("admin.title")) + '</h1><div class="space-actions">' +
           '<a class="btn btn-coral" href="account.html?new=1">' + esc(t("admin.addForHost")) + "</a>" +
@@ -735,7 +733,7 @@
             (tab[2] ? ' <span class="count">' + tab[2] + "</span>" : "") + "</button>";
         }).join("") + "</div>" +
         '<div id="admin-panel"></div>';
-      ({ pending: drawPending, visit: drawToVisit, listings: drawListings, events: drawEvents, ads: drawAds, stats: drawStats })[state.tab]();
+      ({ pending: drawPending, listings: drawListings, events: drawEvents, ads: drawAds, stats: drawStats })[state.tab]();
     }
 
     function panel() { return document.getElementById("admin-panel"); }
@@ -764,19 +762,6 @@
       YD.refreshStrips(panel());
     }
 
-    function drawToVisit() {
-      var list = toVisit();
-      if (!list.length) { panel().innerHTML = '<p class="empty">' + esc(t("admin.noToVisit")) + "</p>"; return; }
-      panel().innerHTML = '<p class="muted">' + esc(t("admin.toVisitHelp")) + '</p><div class="space-list">' + list.map(function (l) {
-        return '<article class="space-row" data-id="' + esc(l.id) + '">' +
-          '<div class="space-thumb" style="--h:' + (l.hue || 190) + '">' + (l.photos[0] ? '<img src="' + esc(l.photos[0]) + '" alt="" onerror="this.remove()">' : "") + "</div>" +
-          '<div class="space-row-body"><h3><a href="listing.html?id=' + encodeURIComponent(l.id) + '" target="_blank" rel="noopener">' + YD.listingTextHtml(l.title) + "</a></h3>" +
-            '<p class="small muted">' + esc(t("area." + l.area)) + " · " + esc(l.host.name) + ' · <a href="https://wa.me/' + esc(l.host.whatsapp) + '" target="_blank" rel="noopener">WhatsApp</a></p>' +
-            '<div class="space-row-actions"><button type="button" class="btn btn-small" data-verify>✓ ' + esc(t("admin.markVerified")) + "</button></div>" +
-          "</div></article>";
-      }).join("") + "</div>";
-    }
-
     function drawListings() {
       if (!state.listings.length) { panel().innerHTML = '<p class="empty">' + esc(t("admin.empty")) + "</p>"; return; }
       panel().innerHTML = '<div class="space-list">' + state.listings.map(function (l) {
@@ -788,7 +773,6 @@
               '<select data-field="status" aria-label="' + esc(t("admin.status")) + '">' + ["pending", "published", "paused", "rejected"].map(function (s) {
                 return '<option value="' + s + '"' + (s === l.status ? " selected" : "") + ">" + esc(t("status." + s)) + "</option>";
               }).join("") + "</select>" +
-              '<label class="check"><input type="checkbox" data-field="verified"' + (l.verified ? " checked" : "") + "> " + esc(t("admin.verified")) + "</label>" +
               '<label class="check"><input type="checkbox" data-field="featured"' + (l.featured ? " checked" : "") + "> " + esc(t("admin.featured")) + "</label>" +
               '<a href="account.html?edit=' + encodeURIComponent(l.id) + '">' + esc(t("account.edit")) + "</a>" +
               '<button type="button" class="link-button" data-give-listing>' + esc(t("give.button")) + "</button>" +
@@ -989,11 +973,8 @@
         DB.updateListing(card.dataset.id, { status: set.dataset.set }).then(function (saved) {
           replaceListing(saved);
           draw();
-          if (saved.status === "published") showMessage(t("admin.approvedVisit"));
+          if (saved.status === "published") showMessage(t("admin.approvedOnline"));
         }, showError);
-      }
-      if (e.target.closest("[data-verify]") && card) {
-        DB.updateListing(card.dataset.id, { verified: true }).then(function (saved) { replaceListing(saved); hideMessage(); draw(); }, showError);
       }
       if (e.target.closest("[data-give-listing]") && card) {
         var l = state.listings.filter(function (x) { return x.id === card.dataset.id; })[0];

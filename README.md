@@ -7,14 +7,14 @@ Site de logements et d'agenda local à Dahab : les hôtes publient gratuitement,
 | Page | Fichier |
 |---|---|
 | Accueil (recherche, sélection, agenda de la semaine, bannière) | `index.html` |
-| Liste des logements avec filtres (quartier, type, nuit ou mois, budget, wifi, vérifié) | `listings.html` |
+| Liste des logements avec filtres (quartier, type, nuit ou mois, budget, wifi) | `listings.html` |
 | Fiche logement (bouton WhatsApp pré-rempli avec les dates, partage WhatsApp/Facebook) | `listing.html?id=...` |
 | Agenda des événements | `events.html` |
 | Page pour les hôtes : création de compte, puis ajout de l'annonce depuis « Mon espace » | `host.html` |
 | Offres publicitaires et demande de réservation de bannière | `advertise.html` |
 | Connexion des hôtes par lien email | `login.html` |
 | Mon espace : coordonnées, mes annonces (ajout, modification, photos, pause) | `account.html` |
-| Espace admin : validation des annonces, badge vérifié, agenda, bannières | `admin.html` |
+| Espace admin : validation des annonces, agenda, bannières | `admin.html` |
 
 Le site est en anglais et en français (sélecteur en haut à droite).
 
@@ -24,7 +24,7 @@ L'espace hôtes et l'espace admin fonctionnent avec [Supabase](https://supabase.
 
 - Un hôte crée son compte avec son email, puis publie et modifie ses annonces et ses photos lui-même.
 - Une nouvelle annonce reste invisible jusqu'à sa validation dans l'espace admin. Ensuite, l'hôte peut la modifier ou la mettre en pause librement.
-- Le badge « vérifié », la mise en avant, l'agenda et les bannières sont réservés à l'admin.
+- La mise en avant, l'agenda et les bannières sont réservés à l'admin.
 - Une bannière s'arrête toute seule à sa date de fin.
 
 Ces règles sont appliquées par la base elle-même (`supabase/schema.sql`), pas seulement par les pages.
